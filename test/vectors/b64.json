@@ -1,0 +1,197 @@
+{
+  "vector": "b64",
+  "pcmc": "v0.2",
+  "spec": [
+    "§1.2"
+  ],
+  "rule": "accept iff: non-empty, length % 4 == 0, at most 2^24 characters, alphabet [A-Za-z0-9+/] with '=' only as the last one or two characters, AND re-encoding the decoded bytes reproduces the input exactly (so non-zero pad bits, base64url, whitespace, over-padding and interior '=' are rejected). decodedHex is the decoding of accepted inputs.",
+  "proves": "the accept/reject boundary of the strict rule on these probes",
+  "doesNotProve": "the MAX_B64_CHARS bound (not probed: a 16 Mi-character string is not a sensible vector file)",
+  "items": [
+    {
+      "input": "",
+      "accept": false,
+      "reason": "empty string is rejected everywhere except the seal's data field"
+    },
+    {
+      "input": "AA==",
+      "accept": true,
+      "decodedHex": "00"
+    },
+    {
+      "input": "AAA=",
+      "accept": true,
+      "decodedHex": "0000"
+    },
+    {
+      "input": "AAAA",
+      "accept": true,
+      "decodedHex": "000000"
+    },
+    {
+      "input": "AQ==",
+      "accept": true,
+      "decodedHex": "01",
+      "note": "'Q' = 010000: the low 4 pad bits are zero"
+    },
+    {
+      "input": "AB==",
+      "accept": false,
+      "reason": "non-zero pad bits ('B' = 000001 carries 0001 in the 4 pad bits); decodes non-strictly to 00"
+    },
+    {
+      "input": "AAE=",
+      "accept": true,
+      "decodedHex": "0001",
+      "note": "'E' = 000100: the low 2 pad bits are zero"
+    },
+    {
+      "input": "AAF=",
+      "accept": false,
+      "reason": "non-zero pad bits ('F' = 000101); decodes non-strictly to 0001"
+    },
+    {
+      "input": "AAB=",
+      "accept": false,
+      "reason": "non-zero pad bits ('B' = 000001); decodes non-strictly to 0000"
+    },
+    {
+      "input": "AA",
+      "accept": false,
+      "reason": "unpadded"
+    },
+    {
+      "input": "AAA",
+      "accept": false,
+      "reason": "unpadded"
+    },
+    {
+      "input": "A",
+      "accept": false,
+      "reason": "unpadded / impossible length"
+    },
+    {
+      "input": "AA===",
+      "accept": false,
+      "reason": "over-padded"
+    },
+    {
+      "input": "AAAA=",
+      "accept": false,
+      "reason": "over-padded"
+    },
+    {
+      "input": "AAAA==",
+      "accept": false,
+      "reason": "over-padded"
+    },
+    {
+      "input": "====",
+      "accept": false,
+      "reason": "padding only"
+    },
+    {
+      "input": "A===",
+      "accept": false,
+      "reason": "impossible padding"
+    },
+    {
+      "input": "AA=A",
+      "accept": false,
+      "reason": "padding in the middle"
+    },
+    {
+      "input": "+/8=",
+      "accept": true,
+      "decodedHex": "fbff",
+      "note": "standard alphabet '+' and '/'"
+    },
+    {
+      "input": "-_8=",
+      "accept": false,
+      "reason": "base64url alphabet"
+    },
+    {
+      "input": "+/8=\n",
+      "accept": false,
+      "reason": "trailing newline"
+    },
+    {
+      "input": " +/8=",
+      "accept": false,
+      "reason": "leading space"
+    },
+    {
+      "input": "+/8= ",
+      "accept": false,
+      "reason": "trailing space"
+    },
+    {
+      "input": "+/\t8=",
+      "accept": false,
+      "reason": "embedded tab"
+    },
+    {
+      "input": "Zm9v",
+      "accept": true,
+      "decodedHex": "666f6f"
+    },
+    {
+      "input": "Zm9vYg==",
+      "accept": true,
+      "decodedHex": "666f6f62"
+    },
+    {
+      "input": "Zm9vYmE=",
+      "accept": true,
+      "decodedHex": "666f6f6261"
+    },
+    {
+      "input": "Zm9vYmFy",
+      "accept": true,
+      "decodedHex": "666f6f626172"
+    },
+    {
+      "input": "Zm9vYmE",
+      "accept": false,
+      "reason": "unpadded"
+    },
+    {
+      "input": "Zm9vYmF=",
+      "accept": false,
+      "reason": "non-zero pad bits ('F')"
+    },
+    {
+      "input": "Zm9vYh==",
+      "accept": false,
+      "reason": "non-zero pad bits ('h' = 100001)"
+    },
+    {
+      "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "accept": true,
+      "decodedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "note": "32 zero bytes (an Ed25519-length key)"
+    },
+    {
+      "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB=",
+      "accept": false,
+      "reason": "32-byte length but the pad bits are set"
+    },
+    {
+      "input": "//////////////////////////////////////////8=",
+      "accept": true,
+      "decodedHex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "note": "32 bytes of 0xff"
+    },
+    {
+      "input": "AAé=",
+      "accept": false,
+      "reason": "non-ASCII character"
+    },
+    {
+      "input": "QUJD\u0000",
+      "accept": false,
+      "reason": "embedded NUL"
+    }
+  ]
+}

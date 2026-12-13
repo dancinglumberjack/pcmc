@@ -1,0 +1,308 @@
+{
+  "vector": "grant-sig",
+  "pcmc": "v0.2",
+  "spec": [
+    "§1.4 tags",
+    "§4.2 GRANT",
+    "§4.5 REVOKE",
+    "§4.7 authz request"
+  ],
+  "rules": {
+    "grant": "issuerSig = Ed25519( issuerKey, utf8('PCMC/v2/grant|' + grantJson) ); grantJson = JCS of { v, run, nodeId, capId, parentCapId, issuer, toAgent, resource, scopes }",
+    "revoke": "revokerSig = Ed25519( revokerKey, utf8('PCMC/v2/revoke|' + revokeJson) ); revokeJson = JCS of { v, run, nodeId, capId, revoker }",
+    "authzRequest": "sigB64 = Ed25519( agentPubs[caller], utf8('PCMC/v2/authz-request|' + requestJson) )",
+    "key": "issuer 'trust-root' -> pins.trustRootPub, otherwise pins.agentPubs[issuer] (absent -> invalid)"
+  },
+  "proves": "the exact preimage bytes and deterministic Ed25519 signatures of hop records (Ed25519 signing is deterministic, so a clean-room signer with the seed must reproduce each signature byte for byte)",
+  "doesNotProve": "chain validity of the records (authz.json does)",
+  "note": "Every field of a grant, revoke or request is an id, a path, hex, base64 or a small integer by grammar, so these preimages are pure ASCII by construction; non-ASCII payload bytes are exercised in entry-hash.json (CLAIM bodies).",
+  "grants": [
+    {
+      "name": "cap-root",
+      "source": "vec-run-1/n1 seq 2",
+      "fields": {
+        "capId": "cap-root",
+        "issuer": "trust-root",
+        "nodeId": "n1",
+        "parentCapId": null,
+        "resource": "*",
+        "run": "vec-run-1",
+        "scopes": [
+          "read",
+          "deploy"
+        ],
+        "toAgent": "orchestrator",
+        "v": 2
+      },
+      "grantJson": "{\"capId\":\"cap-root\",\"issuer\":\"trust-root\",\"nodeId\":\"n1\",\"parentCapId\":null,\"resource\":\"*\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\"],\"toAgent\":\"orchestrator\",\"v\":2}",
+      "preimage": "PCMC/v2/grant|{\"capId\":\"cap-root\",\"issuer\":\"trust-root\",\"nodeId\":\"n1\",\"parentCapId\":null,\"resource\":\"*\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\"],\"toAgent\":\"orchestrator\",\"v\":2}",
+      "issuer": "trust-root",
+      "issuerSeedLabel": "ed25519/trust-root",
+      "issuerSeedHex": "2dd4ec1957942443a4773cd70f8bab2263567fe09168f6a4a5198a320ec2d37a",
+      "issuerPubB64": "QQ4LKzxorHEar70LBZ+F4Dc9XkckVCJCgxTj50AErRc=",
+      "issuerSig": "j6nN9bDfCyVRIt/n4tqXzpkMpWy6JR69nuPnQVyziXazCBtEzpnwUZhiUP+iOjMiiI5AFqrvWiF3N45MCyPxDw==",
+      "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-root\\\",\\\"issuer\\\":\\\"trust-root\\\",\\\"nodeId\\\":\\\"n1\\\",\\\"parentCapId\\\":null,\\\"resource\\\":\\\"*\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\",\\\"deploy\\\"],\\\"toAgent\\\":\\\"orchestrator\\\",\\\"v\\\":2}\",\"issuerSig\":\"j6nN9bDfCyVRIt/n4tqXzpkMpWy6JR69nuPnQVyziXazCBtEzpnwUZhiUP+iOjMiiI5AFqrvWiF3N45MCyPxDw==\"}",
+      "note": "root grant signed by the trust root"
+    },
+    {
+      "name": "cap-team1",
+      "source": "vec-run-1/n1 seq 3",
+      "fields": {
+        "capId": "cap-team1",
+        "issuer": "orchestrator",
+        "nodeId": "n1",
+        "parentCapId": "cap-root",
+        "resource": "mesh/team1",
+        "run": "vec-run-1",
+        "scopes": [
+          "read",
+          "deploy"
+        ],
+        "toAgent": "worker",
+        "v": 2
+      },
+      "grantJson": "{\"capId\":\"cap-team1\",\"issuer\":\"orchestrator\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-root\",\"resource\":\"mesh/team1\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\"],\"toAgent\":\"worker\",\"v\":2}",
+      "preimage": "PCMC/v2/grant|{\"capId\":\"cap-team1\",\"issuer\":\"orchestrator\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-root\",\"resource\":\"mesh/team1\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\"],\"toAgent\":\"worker\",\"v\":2}",
+      "issuer": "orchestrator",
+      "issuerSeedLabel": "ed25519/orchestrator",
+      "issuerSeedHex": "a1cf0329086fed94a1bbd8d891affaf562ffa95326d7522ec6494105dd322b69",
+      "issuerPubB64": "HpMkCCRQIyWbPKk+zravMVRLblZnBBM3IeTyoaQiJ64=",
+      "issuerSig": "f/nPFrx/BiJvP+jrYQQ/MsHG6rSRpa7zaRElA1aoKAgJ4WUokGCRdvphiMqeiZ22dhfD4rvFI7XLZ/3GoBNGAQ==",
+      "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-team1\\\",\\\"issuer\\\":\\\"orchestrator\\\",\\\"nodeId\\\":\\\"n1\\\",\\\"parentCapId\\\":\\\"cap-root\\\",\\\"resource\\\":\\\"mesh/team1\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\",\\\"deploy\\\"],\\\"toAgent\\\":\\\"worker\\\",\\\"v\\\":2}\",\"issuerSig\":\"f/nPFrx/BiJvP+jrYQQ/MsHG6rSRpa7zaRElA1aoKAgJ4WUokGCRdvphiMqeiZ22dhfD4rvFI7XLZ/3GoBNGAQ==\"}"
+    },
+    {
+      "name": "cap-team1-ro",
+      "source": "vec-run-1/n1 seq 5",
+      "fields": {
+        "capId": "cap-team1-ro",
+        "issuer": "worker",
+        "nodeId": "n1",
+        "parentCapId": "cap-team1",
+        "resource": "mesh/team1/logs",
+        "run": "vec-run-1",
+        "scopes": [
+          "read"
+        ],
+        "toAgent": "auditor",
+        "v": 2
+      },
+      "grantJson": "{\"capId\":\"cap-team1-ro\",\"issuer\":\"worker\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-team1\",\"resource\":\"mesh/team1/logs\",\"run\":\"vec-run-1\",\"scopes\":[\"read\"],\"toAgent\":\"auditor\",\"v\":2}",
+      "preimage": "PCMC/v2/grant|{\"capId\":\"cap-team1-ro\",\"issuer\":\"worker\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-team1\",\"resource\":\"mesh/team1/logs\",\"run\":\"vec-run-1\",\"scopes\":[\"read\"],\"toAgent\":\"auditor\",\"v\":2}",
+      "issuer": "worker",
+      "issuerSeedLabel": "ed25519/worker",
+      "issuerSeedHex": "d2965c97ac436b417e4c0e85c20fee56d27df0995fc237aef345aee9e38e43b4",
+      "issuerPubB64": "ciEryBXVTpgVh4mq4Jax630bpdZQ41lRCccfkWOiv/k=",
+      "issuerSig": "Av8te1BcA5MwbBZYkYSp+1wp283WssNi+Et527igsnlskk/d+XNXg1hkgolk+CRkLm5Pgdi158u+1adOffwcAA==",
+      "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-team1-ro\\\",\\\"issuer\\\":\\\"worker\\\",\\\"nodeId\\\":\\\"n1\\\",\\\"parentCapId\\\":\\\"cap-team1\\\",\\\"resource\\\":\\\"mesh/team1/logs\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"auditor\\\",\\\"v\\\":2}\",\"issuerSig\":\"Av8te1BcA5MwbBZYkYSp+1wp283WssNi+Et527igsnlskk/d+XNXg1hkgolk+CRkLm5Pgdi158u+1adOffwcAA==\"}"
+    },
+    {
+      "name": "cap-team10",
+      "source": "vec-run-1/n1 seq 8",
+      "fields": {
+        "capId": "cap-team10",
+        "issuer": "orchestrator",
+        "nodeId": "n1",
+        "parentCapId": "cap-root",
+        "resource": "mesh/team10",
+        "run": "vec-run-1",
+        "scopes": [
+          "read"
+        ],
+        "toAgent": "worker",
+        "v": 2
+      },
+      "grantJson": "{\"capId\":\"cap-team10\",\"issuer\":\"orchestrator\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-root\",\"resource\":\"mesh/team10\",\"run\":\"vec-run-1\",\"scopes\":[\"read\"],\"toAgent\":\"worker\",\"v\":2}",
+      "preimage": "PCMC/v2/grant|{\"capId\":\"cap-team10\",\"issuer\":\"orchestrator\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-root\",\"resource\":\"mesh/team10\",\"run\":\"vec-run-1\",\"scopes\":[\"read\"],\"toAgent\":\"worker\",\"v\":2}",
+      "issuer": "orchestrator",
+      "issuerSeedLabel": "ed25519/orchestrator",
+      "issuerSeedHex": "a1cf0329086fed94a1bbd8d891affaf562ffa95326d7522ec6494105dd322b69",
+      "issuerPubB64": "HpMkCCRQIyWbPKk+zravMVRLblZnBBM3IeTyoaQiJ64=",
+      "issuerSig": "ZaVXSNGiRRzsSxu7y64qhXeNGITHs2plVI5awqFi8i9umVXzP6U+qW8KGH/5JE3x9AlHuvKiEG/PQYTumImsDA==",
+      "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-team10\\\",\\\"issuer\\\":\\\"orchestrator\\\",\\\"nodeId\\\":\\\"n1\\\",\\\"parentCapId\\\":\\\"cap-root\\\",\\\"resource\\\":\\\"mesh/team10\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"worker\\\",\\\"v\\\":2}\",\"issuerSig\":\"ZaVXSNGiRRzsSxu7y64qhXeNGITHs2plVI5awqFi8i9umVXzP6U+qW8KGH/5JE3x9AlHuvKiEG/PQYTumImsDA==\"}"
+    },
+    {
+      "name": "n3-cap-root",
+      "source": "vec-run-1/n3 seq 1",
+      "fields": {
+        "capId": "cap-root",
+        "issuer": "trust-root",
+        "nodeId": "n3",
+        "parentCapId": null,
+        "resource": "*",
+        "run": "vec-run-1",
+        "scopes": [
+          "read",
+          "deploy",
+          "admin"
+        ],
+        "toAgent": "orchestrator",
+        "v": 2
+      },
+      "grantJson": "{\"capId\":\"cap-root\",\"issuer\":\"trust-root\",\"nodeId\":\"n3\",\"parentCapId\":null,\"resource\":\"*\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\",\"admin\"],\"toAgent\":\"orchestrator\",\"v\":2}",
+      "preimage": "PCMC/v2/grant|{\"capId\":\"cap-root\",\"issuer\":\"trust-root\",\"nodeId\":\"n3\",\"parentCapId\":null,\"resource\":\"*\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\",\"admin\"],\"toAgent\":\"orchestrator\",\"v\":2}",
+      "issuer": "trust-root",
+      "issuerSeedLabel": "ed25519/trust-root",
+      "issuerSeedHex": "2dd4ec1957942443a4773cd70f8bab2263567fe09168f6a4a5198a320ec2d37a",
+      "issuerPubB64": "QQ4LKzxorHEar70LBZ+F4Dc9XkckVCJCgxTj50AErRc=",
+      "issuerSig": "eEugZIP3ikOM5FpjdgVco8tUKWee7JS8Pgc6n9cW8qyfYiLohzAj/db0Av9zHxBwRMix4I7MQY+fEbqHAgSYAQ==",
+      "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-root\\\",\\\"issuer\\\":\\\"trust-root\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":null,\\\"resource\\\":\\\"*\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\",\\\"deploy\\\",\\\"admin\\\"],\\\"toAgent\\\":\\\"orchestrator\\\",\\\"v\\\":2}\",\"issuerSig\":\"eEugZIP3ikOM5FpjdgVco8tUKWee7JS8Pgc6n9cW8qyfYiLohzAj/db0Av9zHxBwRMix4I7MQY+fEbqHAgSYAQ==\"}",
+      "note": "scopes array of three ids"
+    }
+  ],
+  "revokes": [
+    {
+      "name": "n1-cap-team1",
+      "source": "vec-run-1/n1 seq 7",
+      "fields": {
+        "capId": "cap-team1",
+        "nodeId": "n1",
+        "revoker": "orchestrator",
+        "run": "vec-run-1",
+        "v": 2
+      },
+      "revokeJson": "{\"capId\":\"cap-team1\",\"nodeId\":\"n1\",\"revoker\":\"orchestrator\",\"run\":\"vec-run-1\",\"v\":2}",
+      "preimage": "PCMC/v2/revoke|{\"capId\":\"cap-team1\",\"nodeId\":\"n1\",\"revoker\":\"orchestrator\",\"run\":\"vec-run-1\",\"v\":2}",
+      "revoker": "orchestrator",
+      "revokerSeedLabel": "ed25519/orchestrator",
+      "revokerSeedHex": "a1cf0329086fed94a1bbd8d891affaf562ffa95326d7522ec6494105dd322b69",
+      "revokerPubB64": "HpMkCCRQIyWbPKk+zravMVRLblZnBBM3IeTyoaQiJ64=",
+      "revokerKeyRegistered": true,
+      "revokerSig": "CJlxdOR4r8/lFqZloBGXRL0JBx+vwSgzAj8ihQRD4DxZQn6GcjaZwJNsVKI1E6yUy6uMdsq8GUGyE/2rYEnVBw==",
+      "signatureVerifies": true,
+      "attributed": true,
+      "bodyJson": "{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-team1\\\",\\\"nodeId\\\":\\\"n1\\\",\\\"revoker\\\":\\\"orchestrator\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"v\\\":2}\",\"revokerSig\":\"CJlxdOR4r8/lFqZloBGXRL0JBx+vwSgzAj8ihQRD4DxZQn6GcjaZwJNsVKI1E6yUy6uMdsq8GUGyE/2rYEnVBw==\"}",
+      "note": "issuer of cap-team1 revokes it"
+    },
+    {
+      "name": "n3-cap-ro-by-issuer",
+      "source": "vec-run-1/n3 seq 18",
+      "fields": {
+        "capId": "cap-ro",
+        "nodeId": "n3",
+        "revoker": "worker",
+        "run": "vec-run-1",
+        "v": 2
+      },
+      "revokeJson": "{\"capId\":\"cap-ro\",\"nodeId\":\"n3\",\"revoker\":\"worker\",\"run\":\"vec-run-1\",\"v\":2}",
+      "preimage": "PCMC/v2/revoke|{\"capId\":\"cap-ro\",\"nodeId\":\"n3\",\"revoker\":\"worker\",\"run\":\"vec-run-1\",\"v\":2}",
+      "revoker": "worker",
+      "revokerSeedLabel": "ed25519/worker",
+      "revokerSeedHex": "d2965c97ac436b417e4c0e85c20fee56d27df0995fc237aef345aee9e38e43b4",
+      "revokerPubB64": "ciEryBXVTpgVh4mq4Jax630bpdZQ41lRCccfkWOiv/k=",
+      "revokerKeyRegistered": true,
+      "revokerSig": "Jw+MeHjYyyaC7Cc+Zb8OUcRAvP95ixsvcpZ0dzkYyL2KMyjRk3G5m3UDcGEST7INqUYRy3mbb3N5CHtu3P50AA==",
+      "signatureVerifies": true,
+      "attributed": true,
+      "bodyJson": "{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-ro\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"revoker\\\":\\\"worker\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"v\\\":2}\",\"revokerSig\":\"Jw+MeHjYyyaC7Cc+Zb8OUcRAvP95ixsvcpZ0dzkYyL2KMyjRk3G5m3UDcGEST7INqUYRy3mbb3N5CHtu3P50AA==\"}"
+    },
+    {
+      "name": "n3-cap-dup-by-mallory",
+      "source": "vec-run-1/n3 seq 19",
+      "fields": {
+        "capId": "cap-dup",
+        "nodeId": "n3",
+        "revoker": "mallory",
+        "run": "vec-run-1",
+        "v": 2
+      },
+      "revokeJson": "{\"capId\":\"cap-dup\",\"nodeId\":\"n3\",\"revoker\":\"mallory\",\"run\":\"vec-run-1\",\"v\":2}",
+      "preimage": "PCMC/v2/revoke|{\"capId\":\"cap-dup\",\"nodeId\":\"n3\",\"revoker\":\"mallory\",\"run\":\"vec-run-1\",\"v\":2}",
+      "revoker": "mallory",
+      "revokerSeedLabel": "ed25519/mallory",
+      "revokerSeedHex": "fcf9cb174a80892d211665517051c22945c5ce952e0b644b50ccc4a580856968",
+      "revokerPubB64": "I5FZUz+xYNLMq76K/WBBwFro4+dgvKTJsV0tBzB9DrI=",
+      "revokerKeyRegistered": true,
+      "revokerSig": "j5zMErs5zBkK1k3NBB7oWJTtyHTQQ1IsYFDGpK+k1ti9QuW4KT+P1HYcU9O+qdtu761P30xXYdTSD6LnYvXIAA==",
+      "signatureVerifies": true,
+      "attributed": false,
+      "bodyJson": "{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-dup\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"revoker\\\":\\\"mallory\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"v\\\":2}\",\"revokerSig\":\"j5zMErs5zBkK1k3NBB7oWJTtyHTQQ1IsYFDGpK+k1ti9QuW4KT+P1HYcU9O+qdtu761P30xXYdTSD6LnYvXIAA==\"}",
+      "note": "valid signature, but mallory is not the trust root, an issuer in the chain or the holder"
+    },
+    {
+      "name": "n3-cap-ro-by-stranger",
+      "source": "vec-run-1/n3 seq 21",
+      "fields": {
+        "capId": "cap-ro",
+        "nodeId": "n3",
+        "revoker": "stranger",
+        "run": "vec-run-1",
+        "v": 2
+      },
+      "revokeJson": "{\"capId\":\"cap-ro\",\"nodeId\":\"n3\",\"revoker\":\"stranger\",\"run\":\"vec-run-1\",\"v\":2}",
+      "preimage": "PCMC/v2/revoke|{\"capId\":\"cap-ro\",\"nodeId\":\"n3\",\"revoker\":\"stranger\",\"run\":\"vec-run-1\",\"v\":2}",
+      "revoker": "stranger",
+      "revokerSeedLabel": "ed25519/stranger",
+      "revokerSeedHex": "3e149e1545e59302664bb8e60ed935c0f6a1abc5129f914d380673c960aa0118",
+      "revokerPubB64": "Nxtedha59H22IegC7YZU3rXHiVMc2DucOmqepRhvSGI=",
+      "revokerKeyRegistered": false,
+      "revokerSig": "8xx0bE92bYbdsW8aTwH1Gd9WgjpbGQ+K7JVP3c7rW1PHpw7CGwdJxTvBK0uszgw9xnDGYGoKNOMkQy7fgGt5Bw==",
+      "signatureVerifies": false,
+      "attributed": false,
+      "bodyJson": "{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-ro\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"revoker\\\":\\\"stranger\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"v\\\":2}\",\"revokerSig\":\"8xx0bE92bYbdsW8aTwH1Gd9WgjpbGQ+K7JVP3c7rW1PHpw7CGwdJxTvBK0uszgw9xnDGYGoKNOMkQy7fgGt5Bw==\"}",
+      "note": "the revoker is not registered in agentPubs: no key to verify under"
+    }
+  ],
+  "authzRequests": [
+    {
+      "name": "R01-valid",
+      "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"2UX52zvjdpv30j/QFTLELw==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+      "preimage": "PCMC/v2/authz-request|{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"2UX52zvjdpv30j/QFTLELw==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+      "caller": "worker",
+      "callerSeedLabel": "ed25519/worker",
+      "callerSeedHex": "d2965c97ac436b417e4c0e85c20fee56d27df0995fc237aef345aee9e38e43b4",
+      "callerPubB64": "ciEryBXVTpgVh4mq4Jax630bpdZQ41lRCccfkWOiv/k=",
+      "sigB64": "hZ9+tVyJpUITG6cFjzcVUxgUJh3BVx32BSOsNRG90+K1rfQokgcillJZ+MX+guqLUdh8TlALjWujonk5/k09DA=="
+    },
+    {
+      "name": "R03-older-head",
+      "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"4533109660f2a8dcde0b79e5a7ffeaf74724d4495c9a1cf079f7b33c55af7905\",\"headSeq\":20,\"nodeId\":\"n3\",\"nonce\":\"0ThCro3xir4aQ5QQhAHWkg==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+      "preimage": "PCMC/v2/authz-request|{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"4533109660f2a8dcde0b79e5a7ffeaf74724d4495c9a1cf079f7b33c55af7905\",\"headSeq\":20,\"nodeId\":\"n3\",\"nonce\":\"0ThCro3xir4aQ5QQhAHWkg==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+      "caller": "worker",
+      "callerSeedLabel": "ed25519/worker",
+      "callerSeedHex": "d2965c97ac436b417e4c0e85c20fee56d27df0995fc237aef345aee9e38e43b4",
+      "callerPubB64": "ciEryBXVTpgVh4mq4Jax630bpdZQ41lRCccfkWOiv/k=",
+      "sigB64": "54ouzAuERGzfD/5Mpj6IEVYjj6s2Xs31SmrD+yLoIEaBWL8lPmBOJclK7ofdsxSNkjx8vUAsTijXaukAiDNaBA=="
+    },
+    {
+      "name": "R11-revoked-cap",
+      "requestJson": "{\"caller\":\"auditor\",\"capId\":\"cap-ro\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"1VfbIGwNoKTWODTnr0EPEA==\",\"resource\":\"mesh/team1/logs\",\"run\":\"vec-run-1\",\"scope\":\"read\",\"v\":2}",
+      "preimage": "PCMC/v2/authz-request|{\"caller\":\"auditor\",\"capId\":\"cap-ro\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"1VfbIGwNoKTWODTnr0EPEA==\",\"resource\":\"mesh/team1/logs\",\"run\":\"vec-run-1\",\"scope\":\"read\",\"v\":2}",
+      "caller": "auditor",
+      "callerSeedLabel": "ed25519/auditor",
+      "callerSeedHex": "9a3eb865350ccbed575298864431f675ab7836aa2282bf3110481615837769c5",
+      "callerPubB64": "T51SPhgjC1nUxNAu34E8ZU378G+cHWE1GxK2NhCdqFI=",
+      "sigB64": "xzbePO17z/5ivQ5fnx3qT2DdiHXR5FK+tfUqzmEoW8IdC0+sm/vCvRRwDAGKu2KNaSZjtet/dccjVPGbv8t+AA=="
+    }
+  ],
+  "negatives": [
+    {
+      "name": "grant-signed-by-another-key",
+      "grantJson": "{\"capId\":\"cap-team1\",\"issuer\":\"orchestrator\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-root\",\"resource\":\"mesh/team1\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\"],\"toAgent\":\"worker\",\"v\":2}",
+      "preimage": "PCMC/v2/grant|{\"capId\":\"cap-team1\",\"issuer\":\"orchestrator\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-root\",\"resource\":\"mesh/team1\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\"],\"toAgent\":\"worker\",\"v\":2}",
+      "verifyUnder": "orchestrator",
+      "verifyUnderPubB64": "HpMkCCRQIyWbPKk+zravMVRLblZnBBM3IeTyoaQiJ64=",
+      "issuerSig": "Fi4h8uu0x07uErmQ4yKQNAti8SF79MMHBSa05bY1jH53UOoaer5ZSbnOHjVb9GZFT47MP8J1MiiV7K8ePrBfAg==",
+      "verifies": false,
+      "note": "signed by mallory"
+    },
+    {
+      "name": "grant-signed-under-the-revoke-tag",
+      "grantJson": "{\"capId\":\"cap-team1\",\"issuer\":\"orchestrator\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-root\",\"resource\":\"mesh/team1\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\"],\"toAgent\":\"worker\",\"v\":2}",
+      "preimage": "PCMC/v2/grant|{\"capId\":\"cap-team1\",\"issuer\":\"orchestrator\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-root\",\"resource\":\"mesh/team1\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\"],\"toAgent\":\"worker\",\"v\":2}",
+      "verifyUnder": "orchestrator",
+      "verifyUnderPubB64": "HpMkCCRQIyWbPKk+zravMVRLblZnBBM3IeTyoaQiJ64=",
+      "issuerSig": "XuPErXFBA2cYMAnGgqAm14JA/KHdsUOKNUKWiNg1Mgz2qGGYzDcUy1A0M9w6a9U3aPdOeKNYYJ0pP/EIK0+gDA==",
+      "verifies": false,
+      "note": "the right key over the right JSON but the wrong domain tag ('PCMC/v2/revoke|'): domain separation"
+    },
+    {
+      "name": "grant-valid-control",
+      "grantJson": "{\"capId\":\"cap-team1\",\"issuer\":\"orchestrator\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-root\",\"resource\":\"mesh/team1\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\"],\"toAgent\":\"worker\",\"v\":2}",
+      "preimage": "PCMC/v2/grant|{\"capId\":\"cap-team1\",\"issuer\":\"orchestrator\",\"nodeId\":\"n1\",\"parentCapId\":\"cap-root\",\"resource\":\"mesh/team1\",\"run\":\"vec-run-1\",\"scopes\":[\"read\",\"deploy\"],\"toAgent\":\"worker\",\"v\":2}",
+      "verifyUnder": "orchestrator",
+      "verifyUnderPubB64": "HpMkCCRQIyWbPKk+zravMVRLblZnBBM3IeTyoaQiJ64=",
+      "issuerSig": "f/nPFrx/BiJvP+jrYQQ/MsHG6rSRpa7zaRElA1aoKAgJ4WUokGCRdvphiMqeiZ22dhfD4rvFI7XLZ/3GoBNGAQ==",
+      "verifies": true
+    }
+  ]
+}

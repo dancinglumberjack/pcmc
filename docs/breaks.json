@@ -1,0 +1,4 @@
+{
+  "note": "Verified breaks, one object per break: { \"outcome\": \"<outcome id>\", \"by\": \"<credit>\", \"date\": \"YYYY-MM-DD\", \"url\": \"<issue URL in this repository>\" }",
+  "breaks": []
+}

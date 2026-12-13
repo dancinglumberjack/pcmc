@@ -1,0 +1,7 @@
+# Byte-pinned artefacts: the challenge target and the protocol vectors are compared by SHA-256
+# (challenge/check-break.mjs TARGET_SHA256; test/vectors digests), so they must check out with exactly
+# the committed bytes on every platform. Everything else is text with LF line endings, so a Windows
+# checkout with core.autocrlf=true does not rewrite what the digests cover.
+* text=auto eol=lf
+challenge/target.json -text
+test/vectors/** -text

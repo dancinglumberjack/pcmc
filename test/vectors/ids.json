@@ -1,0 +1,300 @@
+{
+  "vector": "ids",
+  "pcmc": "v0.2",
+  "spec": [
+    "§1.3",
+    "§4.3"
+  ],
+  "idRule": "^[A-Za-z0-9._-]{1,64}$ matched against the WHOLE string, case-sensitive",
+  "reserved": "trust-root names the trust-root principal; it is never an agentPubs key, toAgent, caller or seal sender",
+  "resourceRule": "'*' only on a root GRANT; otherwise ^SEG(/SEG)*$ with SEG = [A-Za-z0-9._-]+, at most 512 characters and 32 segments, no segment exactly '.' or '..'",
+  "coversRule": "covers(child, parent) iff parent === '*' or child === parent or child starts with parent + '/'",
+  "proves": "the id/resource grammar boundaries and the segment-boundary semantics of covers()",
+  "doesNotProve": "anything about authority (authz.json does)",
+  "ids": [
+    {
+      "value": "a",
+      "isId": true
+    },
+    {
+      "value": "team1",
+      "isId": true
+    },
+    {
+      "value": "team10",
+      "isId": true
+    },
+    {
+      "value": "A.b-c_d",
+      "isId": true
+    },
+    {
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "isId": true,
+      "note": "64 characters: the maximum"
+    },
+    {
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "isId": false,
+      "note": "65 characters"
+    },
+    {
+      "value": "",
+      "isId": false
+    },
+    {
+      "value": "a b",
+      "isId": false
+    },
+    {
+      "value": "a/b",
+      "isId": false,
+      "note": "'/' is a resource separator, not an id character"
+    },
+    {
+      "value": "n1\n",
+      "isId": false,
+      "note": "trailing newline: the match is against the WHOLE string (JS ^...$ without the m flag; Python re.fullmatch, NOT re.match)"
+    },
+    {
+      "value": "é",
+      "isId": false
+    },
+    {
+      "value": "a\u0000",
+      "isId": false
+    },
+    {
+      "value": "Team1",
+      "isId": true,
+      "note": "case-sensitive: Team1 and team1 are different ids"
+    },
+    {
+      "value": "trust-root",
+      "isId": true,
+      "note": "matches the id grammar but is RESERVED for the trust-root principal (see agentIds)"
+    },
+    {
+      "value": "constructor",
+      "isId": true,
+      "note": "valid id; lookups must use own-property semantics"
+    },
+    {
+      "value": "__proto__",
+      "isId": true,
+      "note": "valid id; lookups must use own-property semantics"
+    },
+    {
+      "value": "..",
+      "isId": true,
+      "note": "valid as an ID (ids have no path semantics); invalid as a resource segment"
+    }
+  ],
+  "agentIds": {
+    "note": "checked through verifyPins with agentPubs = { <value>: <a valid key> }; the reserved name and malformed ids give `pins: bad agentPubs`",
+    "items": [
+      {
+        "value": "worker",
+        "validAgentId": true
+      },
+      {
+        "value": "trust-root",
+        "validAgentId": false,
+        "why": "reserved (§1.3): `pins: bad agentPubs`"
+      },
+      {
+        "value": "constructor",
+        "validAgentId": true,
+        "why": "own-property lookup; a prototype name is an ordinary id"
+      },
+      {
+        "value": "team 1",
+        "validAgentId": false,
+        "why": "not an id"
+      },
+      {
+        "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "validAgentId": false,
+        "why": "too long"
+      }
+    ]
+  },
+  "resources": [
+    {
+      "value": "mesh/team1",
+      "query": true,
+      "rootGrant": true
+    },
+    {
+      "value": "a",
+      "query": true,
+      "rootGrant": true
+    },
+    {
+      "value": "A.b-c_d/e_f",
+      "query": true,
+      "rootGrant": true
+    },
+    {
+      "value": "*",
+      "query": false,
+      "rootGrant": true,
+      "note": "root wildcard: only on a GRANT with parentCapId null; never in a query"
+    },
+    {
+      "value": "*/a",
+      "query": false,
+      "rootGrant": false
+    },
+    {
+      "value": "a/*",
+      "query": false,
+      "rootGrant": false
+    },
+    {
+      "value": "a/../b",
+      "query": false,
+      "rootGrant": false,
+      "note": "'..' segment"
+    },
+    {
+      "value": "./a",
+      "query": false,
+      "rootGrant": false,
+      "note": "'.' segment"
+    },
+    {
+      "value": "a/.",
+      "query": false,
+      "rootGrant": false
+    },
+    {
+      "value": "a/",
+      "query": false,
+      "rootGrant": false,
+      "note": "trailing slash"
+    },
+    {
+      "value": "/a",
+      "query": false,
+      "rootGrant": false,
+      "note": "leading slash"
+    },
+    {
+      "value": "a//b",
+      "query": false,
+      "rootGrant": false,
+      "note": "empty segment"
+    },
+    {
+      "value": "",
+      "query": false,
+      "rootGrant": false
+    },
+    {
+      "value": "...",
+      "query": true,
+      "rootGrant": true,
+      "note": "three dots is an ordinary segment (only exactly '.' and '..' are refused)"
+    },
+    {
+      "value": ".hidden/..x",
+      "query": true,
+      "rootGrant": true
+    },
+    {
+      "value": "a b",
+      "query": false,
+      "rootGrant": false
+    },
+    {
+      "value": "a/é",
+      "query": false,
+      "rootGrant": false
+    },
+    {
+      "value": "s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s",
+      "query": true,
+      "rootGrant": true,
+      "note": "32 segments: the maximum"
+    },
+    {
+      "value": "s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s/s",
+      "query": false,
+      "rootGrant": false,
+      "note": "33 segments"
+    },
+    {
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "query": true,
+      "rootGrant": true,
+      "note": "512 characters: the maximum"
+    },
+    {
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "query": false,
+      "rootGrant": false,
+      "note": "513 characters"
+    },
+    {
+      "value": "team1\n",
+      "query": false,
+      "rootGrant": false,
+      "note": "fullmatch semantics"
+    }
+  ],
+  "covers": [
+    {
+      "child": "mesh/team10",
+      "parent": "mesh/team1",
+      "covers": false,
+      "note": "segment boundary: team1 does not cover team10"
+    },
+    {
+      "child": "mesh/team1",
+      "parent": "mesh/team1",
+      "covers": true
+    },
+    {
+      "child": "mesh/team1/x",
+      "parent": "mesh/team1",
+      "covers": true
+    },
+    {
+      "child": "mesh/team1/x/y",
+      "parent": "mesh/team1",
+      "covers": true
+    },
+    {
+      "child": "mesh/team1",
+      "parent": "mesh/team1/x",
+      "covers": false
+    },
+    {
+      "child": "mesh",
+      "parent": "mesh/team1",
+      "covers": false
+    },
+    {
+      "child": "anything/at/all",
+      "parent": "*",
+      "covers": true
+    },
+    {
+      "child": "mesh/Team1",
+      "parent": "mesh/team1",
+      "covers": false,
+      "note": "case-sensitive"
+    },
+    {
+      "child": "mesh/team1-x",
+      "parent": "mesh/team1",
+      "covers": false
+    },
+    {
+      "child": "mesh/team1.x",
+      "parent": "mesh/team1",
+      "covers": false
+    }
+  ]
+}

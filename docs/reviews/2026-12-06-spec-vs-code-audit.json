@@ -1,0 +1,230 @@
+{
+  "mismatches": [
+    {
+      "section": "§1.7 (vs §2.4 step 4)",
+      "spec": "\"The anchor verification order is: ... (3) run/nodeId/edPub against pins, mldsaPub against the expected epoch key ...; (4) prevAnchorHash against the chain; (5) Ed25519 ... then ML-DSA ...\" — edPub is checked in step 3 together with run/nodeId, before anything epoch-related.",
+      "code": "src/pcmc.mjs verifyLog (lines 577-589): schema -> validateCommitting -> run/nodeId -> stepEpoch (closed-epoch / started-without-commitment / key-mismatch / key-reuse) -> verifyAnchor, and only inside verifyAnchor (line 548) is edPub compared (`node key mismatch`). Probe: an anchor with a foreign edPub AND epoch 2 without a commitment yields `anchor bad: epoch 2 started without a rotation commitment`, not `node key mismatch`. Standalone verifyAnchor (lines 545-559) follows the §1.7 order; verifyLog follows §2.4. The two sections disagree with each other.",
+      "severity": "wording",
+      "suggestedFix": "Make §1.7 say that in verifyLog the §2.6 epoch step runs between the run/nodeId binding and the edPub/key/chain/signature checks (as §2.4 already says), or move the edPub check in verifyLog before stepEpoch so both paths report `node key mismatch` first."
+    },
+    {
+      "section": "§2.4 step 4 / §1.7 (6) / §2.2",
+      "spec": "The verifyAnchor refusals are enumerated as `anchor chain break`, `node key mismatch`, `ed sig bad`, `mldsa sig bad`, `too many witness signatures (m > n)`, `witness quorum v/k`; §1.5 only requires the member `witnessSigs` to exist.",
+      "code": "src/pcmc.mjs line 555: `if (!Array.isArray(anchor.witnessSigs)) return bad(\"witnessSigs not an array\")`. Probe: verifyLog on `{...A1, witnessSigs: 5}` -> `anchor bad: witnessSigs not an array`; verifyAnchor with `witnessSigs: null` -> `witnessSigs not an array`. The string appears nowhere in the spec although §0.3 (L3-02) claims every refusal string is stated.",
+      "severity": "string-mismatch",
+      "suggestedFix": "Add `witnessSigs not an array` to §2.4 step 4 (and to §1.5 state that `witnessSigs` MUST be an array), so a clean-room verifier and the `mutations.json` vectors agree."
+    },
+    {
+      "section": "§3.2 step 4",
+      "spec": "\"A request carrying other keys for a configured log is refused `node key does not match configured trust` and leaves NO state.\" (`trustOrigin` configures BOTH `edPub` and `epoch1Pub`.)",
+      "code": "src/pcmc.mjs lines 392-393 compare only `edPub`; the configured `epoch1Pub` is enforced later by stepEpoch inside the walk (line 417). Probe with the right edPub and a wrong epoch1Pub: request = first anchor -> `epoch key mismatch`; request = later anchor with history -> `history anchor: epoch key mismatch`. No state is written (correct), but the documented string is not produced for the ML-DSA key.",
+      "severity": "string-mismatch",
+      "suggestedFix": "Either narrow the sentence to the Ed25519 key (\"a request whose `edPub` differs from the configured trust\") and list `epoch key mismatch` / `history anchor: epoch key mismatch` for the epoch-1 key, or compare `firstC.mldsaPub` against `t.epoch1Pub` at line 397 and refuse with the documented string."
+    },
+    {
+      "section": "§3.2 step 4 and step 6",
+      "spec": "\"`deltaAnchors` MUST be the complete prior anchor chain (`bad history anchor` if malformed)\" and later \"History-anchor refusals are prefixed `history anchor: `\".",
+      "code": "src/pcmc.mjs line 395-396 pre-validates ONLY `deltaAnchors[0]` at first sight (to pick the TOFU epoch-1 key) and refuses `bad history anchor` for any defect in that element (schema or non-canonical cstr). Every other position, and every position for a known node, refuses `bad history anchor` for a schema defect (line 422) but `history anchor: committing not canonical / schema` for a non-canonical cstr (line 423). Probe confirmed: non-canonical cstr in the FIRST history anchor at first sight -> `bad history anchor`; the same defect in the SECOND anchor, or for a known-node witness -> `history anchor: committing not canonical / schema`.",
+      "severity": "string-mismatch",
+      "suggestedFix": "State both strings and when each applies, or drop the special pre-check (take the TOFU epoch-1 key inside the loop) so the string depends only on the defect, not the position."
+    },
+    {
+      "section": "§5.2 (also §5.1 item 1, §1.6 aad)",
+      "spec": "`aad` with a lone surrogate is refused `aad must be well-formed Unicode`.",
+      "code": "src/seal.mjs line 47: `throw new TypeError(\"aad must be well-formed Unicode (no lone surrogates)\")`. Probe: open(..., \"\\ud800\") -> TypeError \"aad must be well-formed Unicode (no lone surrogates)\". The spec quotes a strict prefix of the real message.",
+      "severity": "string-mismatch",
+      "suggestedFix": "Quote the full string in §5.2 (and §5.1/§1.6), or state that quoted refusal strings are prefixes."
+    },
+    {
+      "section": "§2.2",
+      "spec": "\"Builders never emit duplicate ids (`retryAnchor` merges by id).\"",
+      "code": "src/pcmc.mjs solicit (lines 435-450) iterates the caller's `witnesses` array and pushes one element per OBJECT; the second call to the same witness hits the idempotent path (line 383-386) and returns a signature. Probe: makeAnchor(node, { witnesses: [w1, w1, w2], k: 2 }) -> witnessSigs ids `w1,w1,w2`. With n = 3 this still verifies, but with the duplicate pushing length over n the honest anchor fails `too many witness signatures` at every verifier.",
+      "severity": "spec-wrong",
+      "suggestedFix": "Either dedupe by `w.id` in solicit/makeAnchor (as retryAnchor does), or weaken the sentence to \"retryAnchor merges by id; makeAnchor emits one element per witness object passed\"."
+    },
+    {
+      "section": "§4.5 (and §0.3 L3-04: \"attribution uses the full signed-candidate set\")",
+      "spec": "A REVOKE is attributed when the signature verifies AND revoker is trust-root, \"the holder (`toAgent`) of the capId, or the issuer of the capId or of any ancestor along the signed-candidate chain (void grants included)\".",
+      "code": "src/pcmc.mjs line 681: `byId = new Map(candidates.map((g) => [g.capId, g]))` keeps only the LAST signed candidate per capId; authorizedRevokers (682-687) walks from it. Probe: two signed GRANTs capId `dup` (holder alice @2, holder bob @3), both void `duplicate capId`; REVOKE by alice -> `REVOKE dup @4 unattributed (...)`; REVOKE by bob -> attributed. Alice IS a holder in the signed-candidate set, so an honest node's append policy (§4.8) refuses her self-revocation while accepting bob's. Revocation itself is unaffected (set semantics).",
+      "severity": "spec-wrong",
+      "suggestedFix": "Define attribution over the UNION of all signed candidates sharing the capId (and their ancestor chains), and change line 681 to collect every candidate per capId; or state in §4.5 that attribution uses the last signed candidate in log order."
+    },
+    {
+      "section": "§1.1",
+      "spec": "\"The reference `jcs()` ... throws on non-finite numbers, unsupported types and strings ... that are not well-formed Unicode\".",
+      "code": "src/pcmc.mjs jcs (lines 100-110): any non-null `typeof v === \"object\"` falls into the object branch and serializes its own enumerable string keys. Probe: jcs(new Date(0)) -> `{}`, jcs(new Map([[1,2]])) -> `{}` (no throw). Only bigint/symbol/function/undefined throw `JCS: unsupported type`. Verifiers are unaffected (parseCanonical only feeds JSON.parse output), but a producer that passes a Date/Map silently signs `{}`.",
+      "severity": "spec-wrong",
+      "suggestedFix": "Either restrict the sentence to \"bigint, symbol, function, undefined\" or make jcs reject non-plain objects (`Object.getPrototypeOf(v) !== Object.prototype && !== null`)."
+    },
+    {
+      "section": "§7.2 bullet 5 (and §2.2 `m ≤ n` bound, §3.4 participation)",
+      "spec": "\"Verifier work is bounded per FIELD (`MAX_B64_CHARS`; `parseCanonical` ≤ 1,000,000 characters; `witnessSigs` ≤ n; ...)\" — stated for verifiers generally; detectEquivocation is a verifier (preamble).",
+      "code": "src/pcmc.mjs detectEquivocation never checks `witnessSigs.length <= n`: line 815 calls countWitnessSigs on any array. Per-id dedup (`seen`, line 527) still caps ML-DSA work at n per anchor object, but the element scan is unbounded and an anchor that verifyAnchor refuses as `too many witness signatures` still PARTICIPATES and has its witnesses attributed. Probe: a fork anchor padded to 9 signatures (n = 3) -> verifyAnchor `too many witness signatures (9 > 3)` but detectEquivocation reports kinds coordinator, witness:w1, witness:w2, witness:w3.",
+      "severity": "spec-wrong",
+      "suggestedFix": "Either state in §3.4 that the detector ignores the m ≤ n bound (its work is bounded by the first-per-id rule, and attribution of a real signature on an over-padded copy is intended), or apply the bound in the detector (skip anchors with witnessSigs.length > n before counting)."
+    },
+    {
+      "section": "§5.1 (cited by §0.3 L6-04: \"FIXED — bytes or string only (§5.1)\")",
+      "spec": "§5.1 items 1-7 never state what `plaintext` may be; §0.3 claims §5.1 states the bytes-or-string rule.",
+      "code": "src/seal.mjs line 97: `if (!(plaintext instanceof Uint8Array || typeof plaintext === \"string\")) throw new TypeError(\"plaintext must be a string or bytes\")` — checked BEFORE aad (item 1). Probe: seal(pub, 42, \"\") -> TypeError \"plaintext must be a string or bytes\".",
+      "severity": "spec-wrong",
+      "suggestedFix": "Add to §5.1: \"`plaintext` MUST be a string (UTF-8 encoded) or bytes; anything else is a `TypeError` (`plaintext must be a string or bytes`), checked before `aad`.\""
+    },
+    {
+      "section": "§5.2 / §5.1 / §8",
+      "spec": "`open(recipientSecret, envelope, aad, { expectedSender? })` and `kemKeypair(...)` — the shape of `expectedSender` and the return shape of `kemKeypair` are never given.",
+      "code": "src/seal.mjs line 136-138 read `expectedSender.id` and `expectedSender.pubB64`; kemKeypair (line 58) returns `{ pubB64, secret: { mlkemSk, mlkemPub, x25519Priv } }` and open (line 126) requires exactly that `secret` object (`bad recipient secret (expected kemKeypair().secret)`). A reader of the spec alone cannot call open().",
+      "severity": "spec-wrong",
+      "suggestedFix": "State `expectedSender = { id, pubB64 }` (id per §1.3, pubB64 a valid Ed25519 key) and `kemKeypair() -> { pubB64, secret }` with `recipientSecret = secret`."
+    },
+    {
+      "section": "§8 (makeWitness) and §3.3 / §2.5",
+      "spec": "`makeWitness(id, {...})` → `{ cosign, status, trustOrigin, forget, exportState, importState }`.",
+      "code": "src/pcmc.mjs line 431 returns `{ id, kp, pubB64, cosign, status, trustOrigin, forget, exportState, importState, state }`. `makeAnchor`/`solicit` REQUIRE `w.id` (lines 438-447) and pins construction needs `w.pubB64` (§2.5 witnessPubs) — neither is in the documented return; `kp` (the ML-DSA secret key) and `state` (the live Map) are also exposed undocumented.",
+      "severity": "spec-wrong",
+      "suggestedFix": "List `id` and `pubB64` as part of the witness object (they are load-bearing for §3.3 and §2.5) and either document or drop the `kp` and `state` exposures."
+    },
+    {
+      "section": "§1.3 (trust-root reserved) vs §5.2",
+      "spec": "\"`trust-root` ... MUST NOT be ... a seal sender id.\"",
+      "code": "src/seal.mjs line 100 enforces this only in seal(). open() (lines 134-138) accepts an envelope with `senderId: \"trust-root\"` whenever the caller passes `expectedSender: { id: \"trust-root\", pubB64 }`. Probe: such an envelope passed the sender checks and reached the AEAD step. §5.2 lists no refusal for a reserved sender id.",
+      "severity": "wording",
+      "suggestedFix": "Either add `sender mismatch` (or a dedicated refusal) for `senderId === \"trust-root\"` in open(), or state that the reservation is enforced by producers and by the recipient's choice of `expectedSender` only."
+    },
+    {
+      "section": "§2.4 (verifyAnchor standalone)",
+      "spec": "\"`verifyAnchor(anchor, pins)` standalone applies steps 1 and 4 for a single anchor whose epoch key MUST be pinned ...; it does not know the chain, so `prevAnchorHash` is not checked standalone.\"",
+      "code": "Standalone verifyAnchor (lines 541-561) also does NOT apply the §2.6 epoch step (closed epoch, started-without-commitment, key reuse), the `anchor seq not rising` check or the `anchor not bound to entry @seq` check — all part of step 4. It applies only: schema, validateCommitting, run/nodeId, edPub, mldsaPub == pinned key, node signatures, witness bound and quorum.",
+      "severity": "wording",
+      "suggestedFix": "Replace \"applies steps 1 and 4\" with the exact subset: pins, schema, committing, binding, node key, PINNED epoch key, node signatures, witness bound/quorum; chain, epoch state machine, seq monotonicity and entry binding are verifyLog-only."
+    },
+    {
+      "section": "§2.6 key-reuse bullet",
+      "spec": "\"a transition onto a used key is refused `epoch E+1 key reuse`\".",
+      "code": "src/pcmc.mjs line 333. In verifyLog this branch is unreachable: the transition requires `nextEpochKeyHash(c.mldsaPub) === state.pending` (line 331), and `pending` was already refused at commit time if it hashed any used key (line 326); `seen` does not grow between the closing anchor and the transition. It is reachable only through a witness whose imported state carries a `pending` that hashes one of its `usedKeys`.",
+      "severity": "wording",
+      "suggestedFix": "Mark the rule as defensive (\"cannot fire on a chain verified from genesis; guards imported witness state\") so vectors do not try to exercise it through verifyLog."
+    },
+    {
+      "section": "§4.7",
+      "spec": "\"`replayed request` when `(caller, nonce)` was already accepted. The nonce is consumed before `authorize` runs, so a denied request still spends its nonce.\"",
+      "code": "src/pcmc.mjs lines 724-729: the cache is written AFTER the nonce, head and signature checks. Probe: bad signature -> `request signature invalid`, cache size 0; the same nonce then succeeds with a valid signature; bad head -> cache unchanged; denied by authorize (`out of scope`) -> cache grows. So only requests that reach `authorize` spend their nonce.",
+      "severity": "wording",
+      "suggestedFix": "Say: \"the nonce is recorded once the request is well-formed, bound to this log and signed by the caller, before `authorize` runs; a request denied for `bad nonce`, `request head ...` or `request signature invalid` does not spend it.\""
+    },
+    {
+      "section": "§3.2 (importState)",
+      "spec": "\"`exportState()` / `importState(o)` (validated field by field)\" and \"`importState` validates every field\".",
+      "code": "src/pcmc.mjs lines 369-376: `cosigned` elements that are not hex64 are silently dropped (`v.cosigned.filter(isHex64)`), the `\"run|nodeId\"` map key is not validated, import MERGES into existing state and does not call `persist`. Probe: `cosigned: [\"junk\", <hex64>]` accepted, exported as the hex entry only; persist calls 0.",
+      "severity": "wording",
+      "suggestedFix": "State the actual contract: non-hex `cosigned` entries are discarded (fail-safe: fewer idempotent hits), keys are opaque, import is additive and does not persist."
+    },
+    {
+      "section": "§3.4 (\"Cost\") / §0.3 L3-03 (\"the authorizer snapshots its input\")",
+      "spec": "\"node signatures are verified once per anchor\"; the authorizer \"snapshots its input (§4.4)\".",
+      "code": "detectEquivocation verifies node signatures once per anchor OBJECT (lines 769-776) and runs countWitnessSigs per copy (line 815) BEFORE merging copies of one statement, so k copies of one anchor cost k×(2 + n) verifications. makeAuthorizer (line 648) copies only the array (`entries.slice()`); entry objects are shared, and authorizeSigned's head check (line 725) reads `hashHex` from them live.",
+      "severity": "wording",
+      "suggestedFix": "Say \"once per anchor object supplied\" and \"shallow snapshot of the entries array (entry objects are not copied)\"."
+    },
+    {
+      "section": "§1.4 (\"`TAG` in the code\") and code comments",
+      "spec": "\"Every signed or hashed byte string begins with one of these ASCII tags (`TAG` in the code)\" — the list includes the three seal tags.",
+      "code": "src/pcmc.mjs TAG (lines 34-39) holds only the ten log/anchor/authority tags; the seal context tag, salt and sender tag are `SEAL_TAG`, `SEAL_SALT`, `SENDER_TAG` in src/seal.mjs (lines 27-29). Also the code comments cite stale section numbers: line 33 \"design §1.3\" for tags (spec §1.4), line 40 \"design §1.6\" for closed schemas (spec §1.5), line 735 \"design §3.3\" for the detector (spec §3.4).",
+      "severity": "wording",
+      "suggestedFix": "Say \"`TAG` in pcmc.mjs and `SEAL_TAG`/`SEAL_SALT`/`SENDER_TAG` in seal.mjs\" and fix the three comment cross-references."
+    },
+    {
+      "section": "§4.4 pass 1, §4.5, §2.5 (refusal strings not quoted)",
+      "spec": "§0.3 L3-02: \"this document states every field and refusal string (§3.2, §4.2–4.7)\"; §4.4 describes the first two ignore reasons in prose only; §4.5 says \"ignored with a warning\"; §2.5 names no verifyPins strings except the three in §1.6.",
+      "code": "Strings a conformance checker meets but cannot find in the spec: `GRANT @s ignored: body is not {grantJson, issuerSig}`, `GRANT @s ignored: grantJson not canonical / schema`, `GRANT @s ignored: bad version`, `REVOKE @s ignored: malformed`, `REVOKE @s ignored: bound to another log`, the two unattributed suffixes `(revoker is not the trust root, an issuer in the chain, or the holder)` / `(bad or missing revoker signature)`, and verifyPins' `pins: schema/version`, `bad run/nodeId`, `agent keys must be distinct and differ from the trust root`, `epochPubs keys must be exactly \"1\"..\"N\" with 1952-byte keys`, `duplicate epoch keys`, `bad minEpoch`, `bad witnessPubs`, `bad witness ids/keys`, `duplicate witness keys`, `witness key equals an epoch key`, `bad k`, `quorum intersection violated (2k=X <= n=Y)`, `bad knownHead`.",
+      "severity": "string-mismatch",
+      "suggestedFix": "Quote them in §4.4/§4.5/§2.5, or drop the \"every refusal string\" claim in §0.3 and say which strings are normative (those in §2.1, §2.2, §2.4, §2.6, §3.2, §4.6, §4.7, §5.2)."
+    },
+    {
+      "section": "§6.3 `anchors` kind (relies on §2.4 standalone verifyAnchor)",
+      "spec": "\"both `a` and `b` must pass `verifyAnchor(·, coordinator.pins)` (node signatures + quorum) — else `none`\"; §6.1 only promises `minEpoch` = last epoch and a log at ≥ 2 epochs, not that `epochPubs` pins every epoch.",
+      "code": "Standalone verifyAnchor refuses any anchor whose epoch key is not in `pins.epochPubs` (line 550). Probe: the honest epoch-2 anchor under pins with only epoch 1 -> `epoch 2 key not pinned`. If the published target pins only epoch 1 (the §2.5 minimum), a genuine epoch-2 equivocation submitted as `kind:\"anchors\"` scores `none`; no export resolves an epoch key through the commitment chain for a single anchor.",
+      "severity": "spec-wrong",
+      "suggestedFix": "Require in §6.1 that `coordinator.pins.epochPubs` pins EVERY epoch reached by the published log (and say so in `notes[]`), or have the scorer resolve the expected key via verifyLog over the published chain before calling verifyAnchor."
+    }
+  ],
+  "ambiguities": [
+    {
+      "section": "§2.2 (witness signature elements)",
+      "text": "\"only the FIRST element carrying a given id is examined, so a bad first element for `w1` costs one verification and does not block other ids\"",
+      "twoReadings": "(1) Any element whose `id` member is w1 — including a schema-invalid one such as `{id:\"w1\", sig:...}` — is 'the first element carrying w1', so a later well-formed w1 element is ignored. (2) Only a well-formed `{id, sigB64}` element with a pinned id counts as 'carrying' the id. Code = reading 2: countWitnessSigs (line 527) `continue`s on a schema/pin failure BEFORE `seen.add`, so a later valid w1 element is still verified; only a well-formed element with a bad SIGNATURE blocks later duplicates.",
+      "suggestedFix": "Say: 'the first WELL-FORMED element per pinned id is verified; malformed or unpinned elements are skipped without consuming the id'."
+    },
+    {
+      "section": "§4.4 pass 2 / §0.2 (\"max delegation depth 32\")",
+      "text": "\"depth > 32 (`delegation too deep`)\"",
+      "twoReadings": "(1) The root grant is depth 1, so at most 32 grants in a chain. (2) The root grant is depth 0, so a chain of 33 grants (root + 32 delegations) is allowed and the 34th is void. Code = reading 2: depthOf (line 662) counts hops to the root; probe: `c32` (chain length 33) allowed, `GRANT c33 @34 void: delegation too deep`.",
+      "suggestedFix": "Define depth explicitly: 'the root grant has depth 0; a grant is void when its depth exceeds 32 (so at most 33 grants in one chain)'."
+    },
+    {
+      "section": "§4.5 (attribution) with §4.4 duplicate capId",
+      "text": "\"the holder (`toAgent`) of the capId, or the issuer of the capId or of any ancestor along the signed-candidate chain (void grants included)\"",
+      "twoReadings": "When two signed candidates share a capId (both void): (1) every candidate's holder/issuer chain qualifies (the 'full signed-candidate set' of §0.3 L3-04); (2) one designated candidate's chain qualifies. Code = reading 2 with 'last in log order' (byId, line 681). Probe: first holder's REVOKE unattributed, second holder's attributed.",
+      "suggestedFix": "State the union semantics (preferred, fail-safe for the append policy) or state 'last signed candidate in log order'."
+    },
+    {
+      "section": "§4.7",
+      "text": "\"The nonce is consumed before `authorize` runs, so a denied request still spends its nonce.\"",
+      "twoReadings": "(1) Every denied request spends its nonce (including `bad nonce`, `request head ...`, `request signature invalid`). (2) Only a request that reaches `authorize` (well-formed, bound, head ok, signature ok) spends it. Code = reading 2 (cache written at line 729 after all those checks).",
+      "suggestedFix": "Replace with: 'the nonce is recorded after the signature check and before `authorize`, so a request denied BY `authorize` still spends it; one refused earlier does not'."
+    },
+    {
+      "section": "§3.4 (log rule)",
+      "text": "\"a verified log that ends at `b.headHash @ b.seq` does not have `a.headHash @ a.seq`\"",
+      "twoReadings": "(1) The supplied log must END at b.head (length == b.seq). (2) Any verified log that CONTAINS b.head at position b.seq suffices (it may be longer). Code = reading 2 (line 802: `L[b.seq - 1]?.hashHex === b.head`), which is sound because the chain makes the prefix unique.",
+      "suggestedFix": "Write 'a verified log whose entry at b.seq is b.headHash'."
+    },
+    {
+      "section": "§5.2",
+      "text": "\"Throws ... on: `aad` ...; `malformed envelope` (closed schema ...; non-strict base64; `ct` ≠ 1088 B ...); `unsupported header field v|kem|aead`; `sender-signed envelope: ...`\"",
+      "twoReadings": "(1) The list is an order, so a bad field length is reported before a bad header. (2) The list is unordered. Code: schema -> header -> base64/lengths -> sender -> AEAD (lines 128-148). Probe: `{...env, kem:\"ml-kem-768\", ct:\"AAAA\"}` -> `unsupported header field kem`.",
+      "suggestedFix": "Either add 'in this order' with the code's order, or state that the order is unspecified (vectors then must not pin the string for multi-defect envelopes)."
+    },
+    {
+      "section": "§3.3 / §3.5 (\"never abandoned\")",
+      "text": "\"pushes the anchor to `node.anchors` BEFORE soliciting any witness (an anchor a witness may have signed is never abandoned)\" and §3.5 \"the coordinator MUST NOT abandon it for a fresh anchor at the same head\"",
+      "twoReadings": "(1) An anchor that NO witness signed (e.g. refused by all for a coordinator mistake such as a same-epoch anchor after a closing one) may be discarded, since nobody holds a signature on it. (2) Every recorded anchor is permanent. The API offers no discard operation; test/smoke-v02.mjs line 48 pops `node.anchors` by hand after a 0/k refusal, and makeAnchor would otherwise chain the next anchor from the dead one. The detector (§3.4) would flag the coordinator if the popped anchor ever surfaced, which is consistent with reading 2.",
+      "suggestedFix": "State explicitly whether a 0-signature anchor may be dropped (and, if so, that the coordinator must have received zero signatures and must never reuse it), or add a guarded `dropUnsignedAnchor` to the builder API."
+    },
+    {
+      "section": "§3.2 (forget)",
+      "text": "\"`forget(run, nodeId)` deletes the state of one log ..., persists, and returns whether state existed.\"",
+      "twoReadings": "(1) `persist` is always called. (2) `persist` is called only when state existed. Code = reading 2 (line 367: `if (had && persist)`).",
+      "suggestedFix": "Write 'persists if anything was deleted'."
+    },
+    {
+      "section": "§3.2 step 4 (TOFU key source)",
+      "text": "\"the keys are taken from the request / first anchor\"",
+      "twoReadings": "(1) Both keys come from the request's committing object. (2) The Ed25519 key comes from the request and the epoch-1 ML-DSA key from `deltaAnchors[0]` when history is supplied, else from the request. Code = reading 2 (lines 392, 395-397).",
+      "suggestedFix": "Spell out reading 2."
+    }
+  ],
+  "unspecifiedBehaviour": [
+    "verifyAnchor's success value `{ ok:true, c, seq, headHash, epoch, witnesses:[ids] }` (src/pcmc.mjs line 560) is not described anywhere; §6.3 and §8 rely on verifyAnchor only as a boolean gate.",
+    "detectEquivocation returns `{ fork:false, forks:[], why:\"pins: …\" }` for invalid pins (line 751); the spec's return shape has no `why` member and does not say what invalid pins yield.",
+    "makeAuthorizer returns live `voided` (Map), `grants` (Map) and `revoked` (Set) in addition to `authorize`, `authorizeSigned`, `warnings` (line 732); mutation by a caller changes later verdicts.",
+    "authorize() returns `why: \"ok\"` on allow (line 714); the spec gives `{ allow, why, chain?, warnings }` without the allow-case string.",
+    "makeNode returns `{ nodeId, run, ed, entries, anchors, append }` including the private key object `ed` (line 284); the node object shape is never defined although §3.3 reads `node.anchors`/`node.entries`.",
+    "makeNode with `pins` and an injected `ed` does not check `pins.nodeEdPub === ed.pubB64` (lines 261-265); only run/nodeId are compared, so a policy node may run under pins naming another node's key (test/smoke-v02.mjs line 32 relies on this).",
+    "Builder throws not in the spec: makeNode `nodeId/run must match …`, `ed must be an edKeypair()`, `bad type`, `body must be an object`; makeAnchor `empty log`; retryAnchor `no anchor to retry` (and retryAnchor's quorum error does not set `err.anchor`); makeWitness `witness id`; trustOrigin `trustOrigin: run, nodeId, edPub (Ed25519) and epoch1Pub (ML-DSA-65) required`; edKeypair `ed25519 seed must be 32 bytes`; nextEpochKeyHash TypeError `bad ML-DSA-65 public key`; seal `bad recipient public key`, `sender must be { id, priv }`, `iv must be 12 bytes`; open `bad recipient secret (expected kemKeypair().secret)`.",
+    "makeAuthzRequest takes an undocumented third parameter `nonce` (default `b64(randomBytes(16))`, line 627) and validates it as strict base64 of ≥ 16 bytes.",
+    "mldsaSign's `deterministic` option maps to noble's `{ extraEntropy:false }`; the default (hedged) signature differs on every call — confirmed by probe; §1.6 says so but §8 only names the option.",
+    "isEdPub memoizes up to 4096 results in a module-global FIFO Map keyed by attacker-supplied base64 strings (lines 170-181).",
+    "verifyLog calls verifyAnchor per anchor, which re-runs verifyPins each time (line 544) — redundant work only.",
+    "The `entry seq X expected s` refusal renders X through describe(): numbers/booleans/null verbatim, strings JSON-quoted and truncated to 32 chars with `…`, arrays as `array`, objects by typeof (line 88).",
+    "ratchetPins returns the pins unchanged when `res.ok` is false (line 519); the spec only defines the accepted case.",
+    "parseCanonical accepts `__proto__`/`constructor` as member names when they are own properties of the JSON.parse result; verifyPins accepts `constructor` as an agent id (probe: ok) and lookups use hasOwn so an issuer named `constructor` that is NOT pinned fails `issuer signature invalid` (probe) — consistent with §1.3 but the acceptance of such ids is not stated.",
+    "The detector's chain walk (ancestorsOf, lines 779-792) passes through supplied anchors whose node signatures were NOT verified (byHash holds every schema-valid anchor); this is sound because b's cstr commits to the chain, but §3.4 does not say the walk ignores signatures on intermediate links.",
+    "In the witness, a known-node request whose `edPub` equals the state but differs from a later `trustOrigin()` configuration is accepted (state wins); trustOrigin may overwrite an earlier configuration silently (line 365).",
+    "stepEpoch's `epoch E+1 key reuse` and the authorizer's `parent not earlier` / `broken chain` refusals are defensive and unreachable on inputs that passed the preceding checks on an intact log.",
+    "seal() treats any truthy `test` (even `{}`) as a request for test hooks and throws without PCMC_TEST_HOOKS=1 (line 99).",
+    "open() accepts `senderId === \"trust-root\"` when the recipient asks for it via expectedSender (probe reached the AEAD step); the §1.3 reservation is producer-side only.",
+    "jcs() throws `JCS: undefined element` for `undefined` inside arrays but DROPS `undefined` object members (lines 104-106); RFC 8785 has no undefined, the spec only mentions the object case."
+  ],
+  "verdict": "The reference implementation in src/pcmc.mjs and src/seal.mjs is a faithful executable of the normative text of §§1–5: every quoted verifier refusal string in §2.1, §2.2, §2.4, §2.6, §3.2–3.4, §4.4–4.8 and §5 exists in the code with the stated check order (verifyLog follows §2.4 exactly; verifyAnchor standalone follows §1.7; the witness walk follows §3.2 step 6), the limits match (ID 64, resource 512/32 segments, scopes 32, parseCanonical 1,000,000, MAX_B64_CHARS 2^24, cosigned 256, nonce ≥ 16 B, 2k > n, witnessSigs ≤ n in verifyAnchor), isEdPub rejects all eight 8-torsion encodings and non-canonical y, the X25519 low-order mapping to `x25519: degenerate shared secret` holds on this platform in both seal and open, and ML-DSA deterministic signing is reproducible. I found NO divergence where the code is less safe than the spec (no `unsafe-code` item): every difference is a refusal-string, ordering, omission or over-claim issue. The substantive spec defects are: (1) §1.7 and §2.4 contradict each other on where `node key mismatch` sits relative to the epoch step (code follows §2.4); (2) `witnessSigs not an array` and ~20 verifier-side strings (verifyPins, GRANT/REVOKE ignore reasons) are live but unquoted despite §0.3's 'every refusal string' claim; (3) a `trustOrigin` epoch-1 key mismatch is refused `epoch key mismatch`, not the documented string, and the 'malformed history anchor' string is position-dependent; (4) three sentences are false as written — builders CAN emit duplicate witness ids, jcs() does NOT throw on Date/Map, and REVOKE attribution uses only the LAST duplicate candidate rather than the 'full signed-candidate set'; (5) §7.2's `witnessSigs ≤ n` bound is not applied by detectEquivocation (its work is still capped per id, and an over-padded anchor participates); (6) §5.1 omits the plaintext type rule and the shapes of `expectedSender`, `kemKeypair()`'s return and the witness object (`id`, `pubB64` are load-bearing for §3.3/§2.5) are undefined; (7) for §6, the `kind:\\\"anchors\\\"` scorer path depends on standalone verifyAnchor, which refuses `epoch E key not pinned`, so unless the published target pins every epoch key an epoch-2 equivocation cannot be scored — §6.1 must require all-epoch pins. Everything else in §§6–7 is supportable by the current exports. Recommended disposition: fix the spec text for items 1–3, 5–7 (wording/strings), decide items 4 (dedupe witnesses by id; union attribution across duplicate candidates; reject non-plain objects in jcs, or amend the sentences), and regenerate `mutations.json` expectations once the strings are settled."
+}

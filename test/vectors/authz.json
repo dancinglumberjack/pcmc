@@ -1,0 +1,1231 @@
+{
+  "vector": "authz",
+  "pcmc": "v0.2",
+  "spec": [
+    "§4.1–§4.9",
+    "§1.3 reserved name",
+    "§4.3 resources"
+  ],
+  "proves": "that the authorizer ignores, voids, revokes and attributes exactly as §4.4–§4.7 state on these records, that CLAIMs change nothing (§4.9), and the replay/binding rules of §4.7 on this request sequence",
+  "doesNotProve": "that the policy is complete or that other record shapes are handled; no expiry/caveats exist (§4.10); delegation depth 32 is not exercised here",
+  "n3": {
+    "note": "A hostile-friendly log: node n3 was built WITHOUT pins so its append policy (§4.8) is off. verifyLog(entries, anchors, pins) is ok; the authorizer then runs over the entries. `records` lists, per entry, what it is and the warning the authorizer must emit (null = none). Warnings come in §4.4 order: pass-1 ignored (log order), pass-2 void (log order), REVOKE warnings (log order).",
+    "pins": {
+      "v": 2,
+      "run": "vec-run-1",
+      "nodeId": "n3",
+      "nodeEdPub": "Lz6nFCHrE5ZTZis8vZE9H0aUo6mMlwQj5Gq14Vjf5E0=",
+      "trustRootPub": "QQ4LKzxorHEar70LBZ+F4Dc9XkckVCJCgxTj50AErRc=",
+      "agentPubs": {
+        "orchestrator": "HpMkCCRQIyWbPKk+zravMVRLblZnBBM3IeTyoaQiJ64=",
+        "worker": "ciEryBXVTpgVh4mq4Jax630bpdZQ41lRCccfkWOiv/k=",
+        "auditor": "T51SPhgjC1nUxNAu34E8ZU378G+cHWE1GxK2NhCdqFI=",
+        "mallory": "I5FZUz+xYNLMq76K/WBBwFro4+dgvKTJsV0tBzB9DrI="
+      },
+      "epochPubs": {
+        "1": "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"
+      },
+      "minEpoch": 1,
+      "witnessPubs": {
+        "w1": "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",
+        "w2": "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",
+        "w3": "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"
+      },
+      "k": 2,
+      "knownHead": {
+        "seq": 27,
+        "headHash": "976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f"
+      }
+    },
+    "entries": [
+      {
+        "v": 2,
+        "seq": 1,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-root\\\",\\\"issuer\\\":\\\"trust-root\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":null,\\\"resource\\\":\\\"*\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\",\\\"deploy\\\",\\\"admin\\\"],\\\"toAgent\\\":\\\"orchestrator\\\",\\\"v\\\":2}\",\"issuerSig\":\"eEugZIP3ikOM5FpjdgVco8tUKWee7JS8Pgc6n9cW8qyfYiLohzAj/db0Av9zHxBwRMix4I7MQY+fEbqHAgSYAQ==\"}",
+        "prevHash": "GENESIS::vec-run-1::n3",
+        "hashHex": "cb13d30551874416f24597692581075fa14fc511118aba1b9998c5b89b3365a7",
+        "edSig": "dv2Fd7KRea2XC5hPy0ziXD3PgzWvDIF+bZV5QrLAeCfwjlyjq3MucAAXG8z8mQpZ0KsptYH6srgpqYzRN9ZYDw=="
+      },
+      {
+        "v": 2,
+        "seq": 2,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-team1\\\",\\\"issuer\\\":\\\"orchestrator\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-root\\\",\\\"resource\\\":\\\"mesh/team1\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\",\\\"deploy\\\"],\\\"toAgent\\\":\\\"worker\\\",\\\"v\\\":2}\",\"issuerSig\":\"oGE8hPUYZ3GiQLAO5swZNJHG0W8ZV0R+MDEutmccVRi4b7yNJvgjqWTm13YRJml57uRWkaWrJ+nXdTuoML4FBw==\"}",
+        "prevHash": "cb13d30551874416f24597692581075fa14fc511118aba1b9998c5b89b3365a7",
+        "hashHex": "b4f26b63d0b38e143caec7d6229bb3e5bf1c2c42e6d4f5223c7335cdcb1ea660",
+        "edSig": "aQiwtRncmOmQqcXhQBccXOS+HEuWS/00PEqDzA3ltM64Biuu28AkbWgffWe5CLEhFL52Tw7YsrxdDJOrhiJfDg=="
+      },
+      {
+        "v": 2,
+        "seq": 3,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-ro\\\",\\\"issuer\\\":\\\"worker\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-team1\\\",\\\"resource\\\":\\\"mesh/team1/logs\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"auditor\\\",\\\"v\\\":2}\",\"issuerSig\":\"LWAfG7N22KtzHAvQypTnSwcAxAIqD5b154rs126kJmJh+S7a81wjVjEggJOzoJ7j7Qri8nz86zK3sMf0Q9sIBA==\"}",
+        "prevHash": "b4f26b63d0b38e143caec7d6229bb3e5bf1c2c42e6d4f5223c7335cdcb1ea660",
+        "hashHex": "9725ec8b292e7c1ec73327b5aa545bfb420d14b88f1e5cf3067de6371e4594b5",
+        "edSig": "hXJFU05jwxznqey9K3HiFVicxV5X01eXMqU7zJP8x8Gt/N54A63+So3Vc1ARs/hyBlnCs1PRVjGFspwNOrJUDA=="
+      },
+      {
+        "v": 2,
+        "seq": 4,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-esc-scope\\\",\\\"issuer\\\":\\\"worker\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-team1\\\",\\\"resource\\\":\\\"mesh/team1\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\",\\\"admin\\\"],\\\"toAgent\\\":\\\"auditor\\\",\\\"v\\\":2}\",\"issuerSig\":\"IndTUdImewKy3g2pQPHq6TaqmRY8JToBhEsQUKtjYvNAGP95Xzg5Rz7R93DFkv9cCLleXBVAayJcuWAHgHJcCA==\"}",
+        "prevHash": "9725ec8b292e7c1ec73327b5aa545bfb420d14b88f1e5cf3067de6371e4594b5",
+        "hashHex": "9db3673286708a6f96e19a0795de2017b7d0fc88d69fcd551a5d46dec063a1b3",
+        "edSig": "fNN9D0V4IarJsvCYJoqwxQ0tUignd6IYDpQSHwjouGiqIwiDFjbLTiHtF1hvso3BFktmJdPpyXPEFcyObj3tAQ=="
+      },
+      {
+        "v": 2,
+        "seq": 5,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-esc-res\\\",\\\"issuer\\\":\\\"worker\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-team1\\\",\\\"resource\\\":\\\"mesh/team10\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"auditor\\\",\\\"v\\\":2}\",\"issuerSig\":\"TdHgUDdfqOvgfN63Zkf9xsVMH2kWt9gosawt2dOZp+/zzwvGhpVgZ908JgcV+b43pbWPKfIkv80nB9wxuzvACA==\"}",
+        "prevHash": "9db3673286708a6f96e19a0795de2017b7d0fc88d69fcd551a5d46dec063a1b3",
+        "hashHex": "fa684a99d162f8eb4822c7b2a1082965c56092c7ba3d9fe2440dac5824379f30",
+        "edSig": "sBBfK247cfQKnO7115DPQZRrQLJlQAh/bswGjjAEho0CragopooXoTcM8Cwp1r8Ypab2rq1lToQrOpZTlvkkDw=="
+      },
+      {
+        "v": 2,
+        "seq": 6,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-badsig\\\",\\\"issuer\\\":\\\"orchestrator\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-root\\\",\\\"resource\\\":\\\"mesh/team2\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"worker\\\",\\\"v\\\":2}\",\"issuerSig\":\"zHV2ZkU+AyLyQZbBaNwitwuCibAfS8PONfd+uTmP8zh60YqclWOJjSVWiBIpan1eWiLUxFqzIFuAB7sediFlDw==\"}",
+        "prevHash": "fa684a99d162f8eb4822c7b2a1082965c56092c7ba3d9fe2440dac5824379f30",
+        "hashHex": "f7a0aa56fb2d3feb30679622a3d8d71f38e0226ef3f849b13481bca1b65d1d8b",
+        "edSig": "u7fLMCDa18IzCYWPU9fH/q72C6rXvouvY3ut3249dc5g5NMiliyWjNtgW3n0+UdrnVKi/6btOzGOdv5rg2NKBQ=="
+      },
+      {
+        "v": 2,
+        "seq": 7,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-foreign\\\",\\\"issuer\\\":\\\"trust-root\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":null,\\\"resource\\\":\\\"*\\\",\\\"run\\\":\\\"other-run\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"orchestrator\\\",\\\"v\\\":2}\",\"issuerSig\":\"M1xW+PFbPQV9KgRR3XZ3VZoyUkPHLmQIrGITWfxSrGHS7eZ4OAqPMAXrMWhnOeZK/x2JRs2BWtasCD5GYMx+Ag==\"}",
+        "prevHash": "f7a0aa56fb2d3feb30679622a3d8d71f38e0226ef3f849b13481bca1b65d1d8b",
+        "hashHex": "709b699ec7258a7e6c121f5ac0e59a09f4975e5c06d6c2c78c85904f683f2215",
+        "edSig": "570DfK9ga6paUwiBhLNJWm4CwBfTD5L5zZo2pj6ZWgFg4C6zgLuYSvePqUWoAiMbRkoWVduKWoScx98JSlXLAg=="
+      },
+      {
+        "v": 2,
+        "seq": 8,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-dup\\\",\\\"issuer\\\":\\\"orchestrator\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-root\\\",\\\"resource\\\":\\\"mesh/dup\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"worker\\\",\\\"v\\\":2}\",\"issuerSig\":\"WQMn1a0TpMcILAknYFbVnUOD/xxy1vKcNxIsF9c/ttsfQ7/qMoPZm3ZZuglMh8AYVu/qbRx2icsYVdbloigRDA==\"}",
+        "prevHash": "709b699ec7258a7e6c121f5ac0e59a09f4975e5c06d6c2c78c85904f683f2215",
+        "hashHex": "ba47c20dc253b9614047c9e6af84d98e06fed36cc0f4f505cddfaf3988b9d682",
+        "edSig": "Z9mVIHktSjSXTtEMgPJndVJZdF68dCA2s3dUI/x2anowSkdPfhb6d5+44bvBcOEFhsuM1u08c2AvtFz2E+D8AA=="
+      },
+      {
+        "v": 2,
+        "seq": 9,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-dup\\\",\\\"issuer\\\":\\\"orchestrator\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-root\\\",\\\"resource\\\":\\\"mesh/dup\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"auditor\\\",\\\"v\\\":2}\",\"issuerSig\":\"q+J2rY3Rpdmz/5E3/bhLXOA5M3tOn/Qr2YN9QvG4cpA0tP+A/eqNnE92Cimg94jZr/PIM9JXpdWpJjYU/+xDAA==\"}",
+        "prevHash": "ba47c20dc253b9614047c9e6af84d98e06fed36cc0f4f505cddfaf3988b9d682",
+        "hashHex": "8d8bf5baaa6c32afefe405070775cf02121fcde2a3e04c2fcad6ef84b978e299",
+        "edSig": "erATY3SdICGTT5QSPjyMQBAvrpznhMG8++j+XT8rphaob1OVbqgIYL10i1Em+8deKdEkwX4sv7DwF9UrgZNyDg=="
+      },
+      {
+        "v": 2,
+        "seq": 10,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-notholder\\\",\\\"issuer\\\":\\\"mallory\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-team1\\\",\\\"resource\\\":\\\"mesh/team1/x\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"auditor\\\",\\\"v\\\":2}\",\"issuerSig\":\"DSkhEXtNTRg7bX0yxCxfKxESsjwB46C7K01V3EdayiVZveFrXIQD3Pfm0Y/v0RGr/IHuwLRYNeVw+OFiY7SwBA==\"}",
+        "prevHash": "8d8bf5baaa6c32afefe405070775cf02121fcde2a3e04c2fcad6ef84b978e299",
+        "hashHex": "6d775c11dbfccbf4296f8ed2de959e19ce71c1b6954585cf89b3dcf312dbde14",
+        "edSig": "1ETnpoGCpldF2lvgYG5NNm8P6L6gw2pFALY9QObc4HdnzOL4XUhb14ZKQtVP8PW7WfGTsZ3Sm1Hf0+XR1DwMCg=="
+      },
+      {
+        "v": 2,
+        "seq": 11,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-rootbyagent\\\",\\\"issuer\\\":\\\"orchestrator\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":null,\\\"resource\\\":\\\"mesh/zzz\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"worker\\\",\\\"v\\\":2}\",\"issuerSig\":\"iy9+fZMl573dFRENGot9/rkPW/ZwCc+4ogDO0QA95xLDikzkTh8EiaPic0THjQy5CEsm4E2XBaLHzNjmrCQcCA==\"}",
+        "prevHash": "6d775c11dbfccbf4296f8ed2de959e19ce71c1b6954585cf89b3dcf312dbde14",
+        "hashHex": "b55591391c9fe9c52b51d10dcf052146fee0acd8c2eb667bcb89a02b93a2985b",
+        "edSig": "WgaAzJg7KA2mfMu8lk6/g69ORJCKwkjmqDJD9PG4OKRdXHDlJpwEjGvBvtsFW0rgA3hocJm2lTCLzL7FGY/zCg=="
+      },
+      {
+        "v": 2,
+        "seq": 12,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-nonrootbyroot\\\",\\\"issuer\\\":\\\"trust-root\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-root\\\",\\\"resource\\\":\\\"mesh/q\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"worker\\\",\\\"v\\\":2}\",\"issuerSig\":\"3apoXBPoVdf+0C3/KGRYTBPqBsHpHhzDhnZZHbziFxUxD65vEVqE5T7jE2KRVR+aNnhenNPYikJg2VHeWaKaCQ==\"}",
+        "prevHash": "b55591391c9fe9c52b51d10dcf052146fee0acd8c2eb667bcb89a02b93a2985b",
+        "hashHex": "0a285f1762781cbfff9d6edab552f90fb7f7c9dd727dd7dba75c09f2682cc6c6",
+        "edSig": "hB9ZZ6hwIryY20lu5aCKFsxr0h8JBq+qABfcQWYOdDOo74CEAdsYylXiIDE386I7BaC03Nve1ipQvW7+Ow5TBw=="
+      },
+      {
+        "v": 2,
+        "seq": 13,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-orphan\\\",\\\"issuer\\\":\\\"orchestrator\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-missing\\\",\\\"resource\\\":\\\"mesh/o\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"worker\\\",\\\"v\\\":2}\",\"issuerSig\":\"Zz0+vDEH7L8HGjgLdxMDsfO7+EprarRHub86MpqEj+cDWsqH5fmcowZQa9vbvXhGyGNfVS24dsTZl2cOlk3iAw==\"}",
+        "prevHash": "0a285f1762781cbfff9d6edab552f90fb7f7c9dd727dd7dba75c09f2682cc6c6",
+        "hashHex": "6ded64e7757fca9e6047aee204dfbc6767063351cd0d6bdda417772b5145b5fe",
+        "edSig": "YAegd7NqfupDeD/OIQwMB5b/CmgYmZsBv0MjYl38MKXrdCdlZtgg9MmY8+jPJaleLPQ2BeMwiW7eQtFNY7+BBA=="
+      },
+      {
+        "v": 2,
+        "seq": 14,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-child-of-void\\\",\\\"issuer\\\":\\\"auditor\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-esc-scope\\\",\\\"resource\\\":\\\"mesh/team1/v\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"mallory\\\",\\\"v\\\":2}\",\"issuerSig\":\"47NAiw5om5/2BvmfQSXRVCLg3zZwfMIcktgH2vjr9cr04KAayPiR1KUdRF/euQ4n9powK802jjDQFdQnFi7yDA==\"}",
+        "prevHash": "6ded64e7757fca9e6047aee204dfbc6767063351cd0d6bdda417772b5145b5fe",
+        "hashHex": "fbd90ad94df1c35299a5915a2b324659d875ccefce108f23d758d1af33d7ea53",
+        "edSig": "ZhKIt8Z/Z0ZwGZt3fzpu+OJlW+trAC+GNV2UzXs+NGPfrWQU5btQ64O5kaVi/ezGGkdt8Vfd2wenPl5X442bCQ=="
+      },
+      {
+        "v": 2,
+        "seq": 15,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-wild\\\",\\\"issuer\\\":\\\"orchestrator\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-root\\\",\\\"resource\\\":\\\"*\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"worker\\\",\\\"v\\\":2}\",\"issuerSig\":\"S5Gw5GNxPNdKV3cR4CYhBSS8NamN4VDPF2GPtKlCyrMcihreRneBgarDwq/xKQ1SeT/cbx1Lkxscfd2NM3/6DA==\"}",
+        "prevHash": "fbd90ad94df1c35299a5915a2b324659d875ccefce108f23d758d1af33d7ea53",
+        "hashHex": "2627be2597e99e5c1baec881d90302ed11a7717fa1e5b342b46802410732806a",
+        "edSig": "X1m54ZXI+CINFr2zemJdndwXsUTFXHuAn7BOOsafkSk8Zcnj3Cg1RRZeiJ18WQcEgW5pHv6B/CeaTHeWSr2dBA=="
+      },
+      {
+        "v": 2,
+        "seq": 16,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"foo\":1}",
+        "prevHash": "2627be2597e99e5c1baec881d90302ed11a7717fa1e5b342b46802410732806a",
+        "hashHex": "e3bfb91136326b59a6270a618289cdaef5c25d0618a31b0da584935897db40ce",
+        "edSig": "zzAcCgubei35ab/2/O7FPGqoMJal5mpnPjqYG824XJwCxHRYxwpY1OnEYY/6s9/e/oKo+uJrs4J4rEXmTcWqCg=="
+      },
+      {
+        "v": 2,
+        "seq": 17,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-loose\\\", \\\"issuer\\\":\\\"orchestrator\\\", \\\"nodeId\\\":\\\"n3\\\", \\\"parentCapId\\\":\\\"cap-root\\\", \\\"resource\\\":\\\"mesh/loose\\\", \\\"run\\\":\\\"vec-run-1\\\", \\\"scopes\\\":[\\\"read\\\"], \\\"toAgent\\\":\\\"worker\\\", \\\"v\\\":2}\",\"issuerSig\":\"VUWOGjAtvB9GyEVXGqO8UjSTgWFW8jJzJivU/s94s7bsPbfTniUvNDzHoj3O9LrtovzfcVh/ouwd8AgAJHBoBQ==\"}",
+        "prevHash": "e3bfb91136326b59a6270a618289cdaef5c25d0618a31b0da584935897db40ce",
+        "hashHex": "2b8f49ecfe11bbeb02e47293b0765f1beec6f2916dced1d78e79e561a3142aac",
+        "edSig": "eKtY3CwJkaMru2y9B+C6IEe9XNRvv858E0wy8Pyvt6PyI69AEQivuHOv5sph4ckI7s3xcwap2gy8i9O+zVOXCQ=="
+      },
+      {
+        "v": 2,
+        "seq": 18,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "REVOKE",
+        "bodyJson": "{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-ro\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"revoker\\\":\\\"worker\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"v\\\":2}\",\"revokerSig\":\"Jw+MeHjYyyaC7Cc+Zb8OUcRAvP95ixsvcpZ0dzkYyL2KMyjRk3G5m3UDcGEST7INqUYRy3mbb3N5CHtu3P50AA==\"}",
+        "prevHash": "2b8f49ecfe11bbeb02e47293b0765f1beec6f2916dced1d78e79e561a3142aac",
+        "hashHex": "c5da62264e110c01b89d8f954ef5e51a82b6b897979d1eacc92b90fea1388455",
+        "edSig": "qYF8rkUHq/QtdDiNYAm1zMRqtC5Nyad0EwAGRxeEf+HrxOT00QIL37ftCgOPUczL0HguapzQs7nvqstR0EMTDA=="
+      },
+      {
+        "v": 2,
+        "seq": 19,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "REVOKE",
+        "bodyJson": "{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-dup\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"revoker\\\":\\\"mallory\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"v\\\":2}\",\"revokerSig\":\"j5zMErs5zBkK1k3NBB7oWJTtyHTQQ1IsYFDGpK+k1ti9QuW4KT+P1HYcU9O+qdtu761P30xXYdTSD6LnYvXIAA==\"}",
+        "prevHash": "c5da62264e110c01b89d8f954ef5e51a82b6b897979d1eacc92b90fea1388455",
+        "hashHex": "c926188c4b789ebd461d92de27ee3d658867f56cbbad916dcf0297c6a1aaf09e",
+        "edSig": "JhYVZkLELG5yoYCNwCgIpNbuRsFvXSfHktxTv1N7E61cd8q/KdEBmzimPZM9D4FKW6ToDlAiW7BccT9uzE4iDQ=="
+      },
+      {
+        "v": 2,
+        "seq": 20,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "REVOKE",
+        "bodyJson": "{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-team2x\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"revoker\\\":\\\"trust-root\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"v\\\":2}\",\"revokerSig\":\"v9JB7l9jmdmLCB8kn2e2ZlZubw1oIOZXjPzjaoYQ4kcYwvPB53hue2Uh+PW1GmDIXbPTWvO7e6xdgSBoJckDCw==\"}",
+        "prevHash": "c926188c4b789ebd461d92de27ee3d658867f56cbbad916dcf0297c6a1aaf09e",
+        "hashHex": "4533109660f2a8dcde0b79e5a7ffeaf74724d4495c9a1cf079f7b33c55af7905",
+        "edSig": "awL9zPNTF/Roiqud6hsY4yOIgixLTxgpW5LqExkKMVw652ZnhXKbZotoP3VCH/5tdBwXoeiXKf+tzpInOl5TBg=="
+      },
+      {
+        "v": 2,
+        "seq": 21,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "REVOKE",
+        "bodyJson": "{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-ro\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"revoker\\\":\\\"stranger\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"v\\\":2}\",\"revokerSig\":\"8xx0bE92bYbdsW8aTwH1Gd9WgjpbGQ+K7JVP3c7rW1PHpw7CGwdJxTvBK0uszgw9xnDGYGoKNOMkQy7fgGt5Bw==\"}",
+        "prevHash": "4533109660f2a8dcde0b79e5a7ffeaf74724d4495c9a1cf079f7b33c55af7905",
+        "hashHex": "cd73d2191c6d3a27cc12f51445067211088b3192e47d1ebd13d22e84d54dbca2",
+        "edSig": "sq3hdH+z0uqA2duAC9C9hx87DAH/jNax6LnC4pNnL4yUz6fn56IQHOCi2HIRxV9JgwJUwjhmXOFO88JTHlPjCQ=="
+      },
+      {
+        "v": 2,
+        "seq": 22,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "REVOKE",
+        "bodyJson": "{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-root\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"revoker\\\":\\\"trust-root\\\",\\\"run\\\":\\\"other-run\\\",\\\"v\\\":2}\",\"revokerSig\":\"0UACaYFjwG6/EkKTpY3MHnEfcBwWj0aixpkUphMBxjZEifIO91lemQ+/Gz4TqiIwDG6wqYDLRTc9/SxpUSxICg==\"}",
+        "prevHash": "cd73d2191c6d3a27cc12f51445067211088b3192e47d1ebd13d22e84d54dbca2",
+        "hashHex": "c0ac9f24b1cdebeec455a85a71ea8adcbfa7c87bb2380b81014e1bef4a608d2a",
+        "edSig": "40e9PPSArmOCuKgx8Kx8Dd22b2ShR3Gy7ysZv9JgLJKU/XWR0ZC/MjiX4uxWU3EF6aC86BbG2TnWrg4N0Iw9Bw=="
+      },
+      {
+        "v": 2,
+        "seq": 23,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "REVOKE",
+        "bodyJson": "{\"revokeJson\":\"{}\",\"revokerSig\":\"AA==\"}",
+        "prevHash": "c0ac9f24b1cdebeec455a85a71ea8adcbfa7c87bb2380b81014e1bef4a608d2a",
+        "hashHex": "ae9a2fc5b474629624940243a7e20edc5fd8f1ff9a4c2aa1c0de35231e6f92c2",
+        "edSig": "p1PqGaFeuaMfvPnjkGTSYSqDeVBkUhK1ERDBeRQgZ9KPfLf3Fl6jxdV2S3Ao1W7dBLl7EDhIA/uabMgC+A3iCQ=="
+      },
+      {
+        "v": 2,
+        "seq": 24,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "CLAIM",
+        "bodyJson": "{\"capId\":\"cap-root\",\"grantJson\":\"not authority\",\"note\":\"a CLAIM carrying capability-looking members participates in nothing (section 4.9)\"}",
+        "prevHash": "ae9a2fc5b474629624940243a7e20edc5fd8f1ff9a4c2aa1c0de35231e6f92c2",
+        "hashHex": "30cf36a537986ed030dc27134a6a200af9546a400873c81c0ca4072bd870a18c",
+        "edSig": "wWovVWSl4uHnjHNultQ27YMg5/nOk5Kib+nmV3wILkgu9NFDfQ+E+zFdJdX7Qs+dKSNZSXdmtBgvnebCnacIDA=="
+      },
+      {
+        "v": 2,
+        "seq": 25,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-late-parent\\\",\\\"issuer\\\":\\\"worker\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-future\\\",\\\"resource\\\":\\\"mesh/future/x\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"auditor\\\",\\\"v\\\":2}\",\"issuerSig\":\"QNu8nmKoradE8iWv+9Ce3Dtl6BP4bJ8V0LmOJlarRA5m1QqXGHaoSqz1NRovSJqCT1UYUeuUnLp/Ecf77sclDA==\"}",
+        "prevHash": "30cf36a537986ed030dc27134a6a200af9546a400873c81c0ca4072bd870a18c",
+        "hashHex": "3e88198fbeced9c453cce8976b7f29dbd43f85625b1e49dd29903131ed0ece87",
+        "edSig": "hbzLsjZLOdGk9BwXjoO3dl5BwJG0+Ay03UPRuvVZOlwDCk2Y4XtslI7K7ROj67cE0IktbVsJ0D621aAW4DGEDA=="
+      },
+      {
+        "v": 2,
+        "seq": 26,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "GRANT",
+        "bodyJson": "{\"grantJson\":\"{\\\"capId\\\":\\\"cap-future\\\",\\\"issuer\\\":\\\"orchestrator\\\",\\\"nodeId\\\":\\\"n3\\\",\\\"parentCapId\\\":\\\"cap-root\\\",\\\"resource\\\":\\\"mesh/future\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"scopes\\\":[\\\"read\\\"],\\\"toAgent\\\":\\\"worker\\\",\\\"v\\\":2}\",\"issuerSig\":\"lp0qYsBHJVhc5CIpsbgiSa4oXPz3MOPhGg8KUmwxGTW31G+2fNMzem26gbgxpRx6O040zOBrM0NkN6bNUfkFCg==\"}",
+        "prevHash": "3e88198fbeced9c453cce8976b7f29dbd43f85625b1e49dd29903131ed0ece87",
+        "hashHex": "8e8eed482f7e2fc9d5236f1efbfdd86f37fbec5df79d7aea7a0bf5a09520f9dd",
+        "edSig": "BGx8zXgRds0dhmpO9CNAG7xESobWqYC6IK52hXkBrG0at3gWZe69jxRKk3JgBVunjqTXD7B+7IWY3Rpzahi+Cg=="
+      },
+      {
+        "v": 2,
+        "seq": 27,
+        "run": "vec-run-1",
+        "node": "n3",
+        "type": "CLAIM",
+        "bodyJson": "{\"claimId\":\"end\"}",
+        "prevHash": "8e8eed482f7e2fc9d5236f1efbfdd86f37fbec5df79d7aea7a0bf5a09520f9dd",
+        "hashHex": "976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f",
+        "edSig": "PYY+sxcMaKkNzto9AS8As1+XrPMHb2XoJU61xScsUnkp2+Ld5X37E009meBLz9ThQP0kppvBYRf7Xrtwe+jbBQ=="
+      }
+    ],
+    "anchors": [
+      {
+        "cstr": "{\"algSet\":[\"ed25519\",\"ml-dsa-65\"],\"edPub\":\"Lz6nFCHrE5ZTZis8vZE9H0aUo6mMlwQj5Gq14Vjf5E0=\",\"epoch\":1,\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"mldsaPub\":\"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\",\"nextEpochKeyHash\":null,\"nodeId\":\"n3\",\"prevAnchorHash\":\"GENESIS-ANCHOR::vec-run-1::n3\",\"run\":\"vec-run-1\",\"seq\":27,\"v\":2}",
+        "nodeEdSig": "G5oKEZX5t4k+Y7G0ZVBnMbGe38CNqpdd/ukbjEQJfMUCryZ9xWEhMy5ibPRxuTcu7o4VutU/yC091HWQBsBUDA==",
+        "nodeMldsaSig": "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",
+        "witnessSigs": [
+          {
+            "id": "w1",
+            "sigB64": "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"
+          },
+          {
+            "id": "w2",
+            "sigB64": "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"
+          },
+          {
+            "id": "w3",
+            "sigB64": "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"
+          }
+        ]
+      }
+    ],
+    "verifyLog": {
+      "ok": true,
+      "head": {
+        "seq": 27,
+        "headHash": "976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f"
+      },
+      "epoch": 1
+    },
+    "records": [
+      {
+        "seq": 1,
+        "type": "GRANT",
+        "title": "root grant (wildcard resource)",
+        "expectedWarning": null
+      },
+      {
+        "seq": 2,
+        "type": "GRANT",
+        "title": "delegation, depth 1",
+        "expectedWarning": null
+      },
+      {
+        "seq": 3,
+        "type": "GRANT",
+        "title": "delegation, depth 2",
+        "expectedWarning": null
+      },
+      {
+        "seq": 4,
+        "type": "GRANT",
+        "title": "scope escalation (admin is not in the parent's scopes)",
+        "expectedWarning": "GRANT cap-esc-scope @4 void: scope escalation"
+      },
+      {
+        "seq": 5,
+        "type": "GRANT",
+        "title": "resource escalation (team1 does not cover team10)",
+        "expectedWarning": "GRANT cap-esc-res @5 void: resource escalation"
+      },
+      {
+        "seq": 6,
+        "type": "GRANT",
+        "title": "issuer signature made with another agent's key",
+        "expectedWarning": "GRANT @6 ignored: issuer signature invalid"
+      },
+      {
+        "seq": 7,
+        "type": "GRANT",
+        "title": "validly signed for ANOTHER log",
+        "expectedWarning": "GRANT @7 ignored: bound to another log"
+      },
+      {
+        "seq": 8,
+        "type": "GRANT",
+        "title": "duplicate capId, first occurrence (well-formed on its own)",
+        "expectedWarning": "GRANT cap-dup @8 void: duplicate capId"
+      },
+      {
+        "seq": 9,
+        "type": "GRANT",
+        "title": "duplicate capId, second occurrence (ALL occurrences void)",
+        "expectedWarning": "GRANT cap-dup @9 void: duplicate capId"
+      },
+      {
+        "seq": 10,
+        "type": "GRANT",
+        "title": "issuer is registered but is not the parent's holder",
+        "expectedWarning": "GRANT cap-notholder @10 void: issuer is not the parent holder"
+      },
+      {
+        "seq": 11,
+        "type": "GRANT",
+        "title": "root grant issued by an agent",
+        "expectedWarning": "GRANT cap-rootbyagent @11 void: root grant not issued by trust-root"
+      },
+      {
+        "seq": 12,
+        "type": "GRANT",
+        "title": "non-root grant issued by the trust root",
+        "expectedWarning": "GRANT cap-nonrootbyroot @12 void: non-root grant issued by trust-root"
+      },
+      {
+        "seq": 13,
+        "type": "GRANT",
+        "title": "parent never granted",
+        "expectedWarning": "GRANT cap-orphan @13 void: parent missing or later in log"
+      },
+      {
+        "seq": 14,
+        "type": "GRANT",
+        "title": "child of a void grant",
+        "expectedWarning": "GRANT cap-child-of-void @14 void: parent void"
+      },
+      {
+        "seq": 15,
+        "type": "GRANT",
+        "title": "wildcard resource on a non-root grant (hand-built: makeGrant throws on it)",
+        "expectedWarning": "GRANT @15 ignored: bad resource"
+      },
+      {
+        "seq": 16,
+        "type": "GRANT",
+        "title": "body is not {grantJson, issuerSig}",
+        "expectedWarning": "GRANT @16 ignored: body is not {grantJson, issuerSig}"
+      },
+      {
+        "seq": 17,
+        "type": "GRANT",
+        "title": "grantJson with whitespace, validly signed over that text",
+        "expectedWarning": "GRANT @17 ignored: grantJson not canonical / schema"
+      },
+      {
+        "seq": 18,
+        "type": "REVOKE",
+        "title": "the issuer of cap-ro revokes it (attributed, no warning)",
+        "expectedWarning": null
+      },
+      {
+        "seq": 19,
+        "type": "REVOKE",
+        "title": "revoker outside the chain: revokes anyway, unattributed",
+        "expectedWarning": "REVOKE cap-dup @19 unattributed (revoker is not the trust root, an issuer in the chain, or the holder)"
+      },
+      {
+        "seq": 20,
+        "type": "REVOKE",
+        "title": "trust root revokes an id that was never granted: burns it (attributed)",
+        "expectedWarning": null
+      },
+      {
+        "seq": 21,
+        "type": "REVOKE",
+        "title": "revoker not in agentPubs: revokes anyway, unattributed",
+        "expectedWarning": "REVOKE cap-ro @21 unattributed (bad or missing revoker signature)"
+      },
+      {
+        "seq": 22,
+        "type": "REVOKE",
+        "title": "REVOKE signed for another log: ignored, cap-root stays live",
+        "expectedWarning": "REVOKE @22 ignored: bound to another log"
+      },
+      {
+        "seq": 23,
+        "type": "REVOKE",
+        "title": "malformed REVOKE: ignored, revokes nothing",
+        "expectedWarning": "REVOKE @23 ignored: malformed"
+      },
+      {
+        "seq": 24,
+        "type": "CLAIM",
+        "title": "CLAIM with capId members",
+        "expectedWarning": null
+      },
+      {
+        "seq": 25,
+        "type": "GRANT",
+        "title": "parent appears LATER in the log",
+        "expectedWarning": "GRANT cap-late-parent @25 void: parent missing or later in log"
+      },
+      {
+        "seq": 26,
+        "type": "GRANT",
+        "title": "valid grant recorded after its would-be child",
+        "expectedWarning": null
+      },
+      {
+        "seq": 27,
+        "type": "CLAIM",
+        "title": "closing CLAIM",
+        "expectedWarning": null
+      }
+    ],
+    "expectedWarnings": [
+      "GRANT @6 ignored: issuer signature invalid",
+      "GRANT @7 ignored: bound to another log",
+      "GRANT @15 ignored: bad resource",
+      "GRANT @16 ignored: body is not {grantJson, issuerSig}",
+      "GRANT @17 ignored: grantJson not canonical / schema",
+      "GRANT cap-esc-scope @4 void: scope escalation",
+      "GRANT cap-esc-res @5 void: resource escalation",
+      "GRANT cap-dup @8 void: duplicate capId",
+      "GRANT cap-dup @9 void: duplicate capId",
+      "GRANT cap-notholder @10 void: issuer is not the parent holder",
+      "GRANT cap-rootbyagent @11 void: root grant not issued by trust-root",
+      "GRANT cap-nonrootbyroot @12 void: non-root grant issued by trust-root",
+      "GRANT cap-orphan @13 void: parent missing or later in log",
+      "GRANT cap-child-of-void @14 void: parent void",
+      "GRANT cap-late-parent @25 void: parent missing or later in log",
+      "REVOKE cap-dup @19 unattributed (revoker is not the trust root, an issuer in the chain, or the holder)",
+      "REVOKE cap-ro @21 unattributed (bad or missing revoker signature)",
+      "REVOKE @22 ignored: bound to another log",
+      "REVOKE @23 ignored: malformed"
+    ],
+    "expectedGrants": [
+      "cap-root",
+      "cap-team1",
+      "cap-ro",
+      "cap-future"
+    ],
+    "expectedVoided": {
+      "cap-esc-scope": "scope escalation",
+      "cap-esc-res": "resource escalation",
+      "cap-dup": "duplicate capId",
+      "cap-notholder": "issuer is not the parent holder",
+      "cap-rootbyagent": "root grant not issued by trust-root",
+      "cap-nonrootbyroot": "non-root grant issued by trust-root",
+      "cap-orphan": "parent missing or later in log",
+      "cap-child-of-void": "parent void",
+      "cap-late-parent": "parent missing or later in log"
+    },
+    "expectedRevokedSorted": [
+      "cap-dup",
+      "cap-ro",
+      "cap-team2x"
+    ],
+    "tuples": [
+      {
+        "capId": "cap-root",
+        "resource": "anything/at/all",
+        "scope": "read",
+        "caller": "orchestrator",
+        "expected": {
+          "allow": true,
+          "why": "ok",
+          "chain": [
+            "cap-root"
+          ]
+        },
+        "note": "the wildcard root covers every resource"
+      },
+      {
+        "capId": "cap-root",
+        "resource": "*",
+        "scope": "read",
+        "caller": "orchestrator",
+        "expected": {
+          "allow": false,
+          "why": "bad resource"
+        },
+        "note": "the wildcard is never a valid QUERY resource"
+      },
+      {
+        "capId": "cap-root",
+        "resource": "a/../b",
+        "scope": "read",
+        "caller": "orchestrator",
+        "expected": {
+          "allow": false,
+          "why": "bad resource"
+        }
+      },
+      {
+        "capId": "cap-root",
+        "resource": "a",
+        "scope": "",
+        "caller": "orchestrator",
+        "expected": {
+          "allow": false,
+          "why": "bad scope/caller"
+        }
+      },
+      {
+        "capId": "cap-root",
+        "resource": "a",
+        "scope": "read",
+        "caller": "trust-root",
+        "expected": {
+          "allow": false,
+          "why": "bad scope/caller"
+        },
+        "note": "the trust root never acts as a caller"
+      },
+      {
+        "capId": "bad id!",
+        "resource": "a",
+        "scope": "read",
+        "caller": "orchestrator",
+        "expected": {
+          "allow": false,
+          "why": "bad capId"
+        }
+      },
+      {
+        "capId": "cap-root",
+        "resource": "a",
+        "scope": "read",
+        "caller": "stranger",
+        "expected": {
+          "allow": false,
+          "why": "caller is not the holder"
+        },
+        "note": "authorize() does not consult agentPubs: plain authorize is for callers already authenticated; presenters use authorizeSigned"
+      },
+      {
+        "capId": "cap-team1",
+        "resource": "mesh/team1/svc",
+        "scope": "deploy",
+        "caller": "worker",
+        "expected": {
+          "allow": true,
+          "why": "ok",
+          "chain": [
+            "cap-team1",
+            "cap-root"
+          ]
+        }
+      },
+      {
+        "capId": "cap-team1",
+        "resource": "mesh/team1",
+        "scope": "deploy",
+        "caller": "worker",
+        "expected": {
+          "allow": true,
+          "why": "ok",
+          "chain": [
+            "cap-team1",
+            "cap-root"
+          ]
+        },
+        "note": "the resource itself is covered"
+      },
+      {
+        "capId": "cap-team1",
+        "resource": "mesh/team10",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "out of scope"
+        },
+        "note": "segment boundary"
+      },
+      {
+        "capId": "cap-team1",
+        "resource": "mesh/team10/x",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "out of scope"
+        }
+      },
+      {
+        "capId": "cap-team1",
+        "resource": "mesh",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "out of scope"
+        },
+        "note": "a parent path is not covered"
+      },
+      {
+        "capId": "cap-team1",
+        "resource": "mesh/team1",
+        "scope": "admin",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "out of scope"
+        },
+        "note": "scope not in the grant"
+      },
+      {
+        "capId": "cap-team1",
+        "resource": "mesh/team1",
+        "scope": "read",
+        "caller": "auditor",
+        "expected": {
+          "allow": false,
+          "why": "caller is not the holder"
+        }
+      },
+      {
+        "capId": "cap-ro",
+        "resource": "mesh/team1/logs",
+        "scope": "read",
+        "caller": "auditor",
+        "expected": {
+          "allow": false,
+          "why": "revoked: cap-ro"
+        },
+        "note": "revoked at seq 18 (and again, unattributed, at seq 21)"
+      },
+      {
+        "capId": "cap-future",
+        "resource": "mesh/future",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": true,
+          "why": "ok",
+          "chain": [
+            "cap-future",
+            "cap-root"
+          ]
+        },
+        "note": "a grant is live from its own position; the earlier child stays void"
+      },
+      {
+        "capId": "cap-late-parent",
+        "resource": "mesh/future/x",
+        "scope": "read",
+        "caller": "auditor",
+        "expected": {
+          "allow": false,
+          "why": "void grant: parent missing or later in log"
+        }
+      },
+      {
+        "capId": "cap-esc-scope",
+        "resource": "mesh/team1",
+        "scope": "read",
+        "caller": "auditor",
+        "expected": {
+          "allow": false,
+          "why": "void grant: scope escalation"
+        },
+        "note": "void even for a scope the parent would allow"
+      },
+      {
+        "capId": "cap-esc-res",
+        "resource": "mesh/team10",
+        "scope": "read",
+        "caller": "auditor",
+        "expected": {
+          "allow": false,
+          "why": "void grant: resource escalation"
+        }
+      },
+      {
+        "capId": "cap-dup",
+        "resource": "mesh/dup",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "void grant: duplicate capId"
+        }
+      },
+      {
+        "capId": "cap-dup",
+        "resource": "mesh/dup",
+        "scope": "read",
+        "caller": "auditor",
+        "expected": {
+          "allow": false,
+          "why": "void grant: duplicate capId"
+        }
+      },
+      {
+        "capId": "cap-notholder",
+        "resource": "mesh/team1/x",
+        "scope": "read",
+        "caller": "auditor",
+        "expected": {
+          "allow": false,
+          "why": "void grant: issuer is not the parent holder"
+        }
+      },
+      {
+        "capId": "cap-rootbyagent",
+        "resource": "mesh/zzz",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "void grant: root grant not issued by trust-root"
+        }
+      },
+      {
+        "capId": "cap-nonrootbyroot",
+        "resource": "mesh/q",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "void grant: non-root grant issued by trust-root"
+        }
+      },
+      {
+        "capId": "cap-orphan",
+        "resource": "mesh/o",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "void grant: parent missing or later in log"
+        }
+      },
+      {
+        "capId": "cap-child-of-void",
+        "resource": "mesh/team1/v",
+        "scope": "read",
+        "caller": "mallory",
+        "expected": {
+          "allow": false,
+          "why": "void grant: parent void"
+        }
+      },
+      {
+        "capId": "cap-badsig",
+        "resource": "mesh/team2",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "no such capability"
+        },
+        "note": "IGNORED records are not void: they do not exist"
+      },
+      {
+        "capId": "cap-wild",
+        "resource": "mesh/x",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "no such capability"
+        }
+      },
+      {
+        "capId": "cap-loose",
+        "resource": "mesh/loose",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "no such capability"
+        }
+      },
+      {
+        "capId": "cap-foreign",
+        "resource": "a",
+        "scope": "read",
+        "caller": "orchestrator",
+        "expected": {
+          "allow": false,
+          "why": "no such capability"
+        }
+      },
+      {
+        "capId": "cap-team2x",
+        "resource": "a",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "no such capability"
+        },
+        "note": "a burnt id that was never granted"
+      }
+    ],
+    "claimInvariance": "authorize() over `entries` with every CLAIM removed MUST give identical results AND warnings for every tuple (§4.9)",
+    "signedRequests": {
+      "note": "Evaluate in order. replayCache 'shared' = one Set shared by the whole sequence; 'none' = an authorizer built without a replay cache; 'fresh' = a new authorizer with an EMPTY Set. Nonces are base64 of the first 16 bytes of sha256('PCMC/v0.2/vectors/nonce|<name>').",
+      "head": {
+        "headSeq": 27,
+        "headHash": "976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f"
+      },
+      "sequence": [
+        {
+          "name": "R01-valid",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"2UX52zvjdpv30j/QFTLELw==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "hZ9+tVyJpUITG6cFjzcVUxgUJh3BVx32BSOsNRG90+K1rfQokgcillJZ+MX+guqLUdh8TlALjWujonk5/k09DA==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": true,
+            "why": "ok",
+            "chain": [
+              "cap-team1",
+              "cap-root"
+            ]
+          },
+          "note": "worker presents cap-team1 at the current head"
+        },
+        {
+          "name": "R02-replay",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"2UX52zvjdpv30j/QFTLELw==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "hZ9+tVyJpUITG6cFjzcVUxgUJh3BVx32BSOsNRG90+K1rfQokgcillJZ+MX+guqLUdh8TlALjWujonk5/k09DA==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "replayed request"
+          },
+          "note": "the same (caller, nonce) again"
+        },
+        {
+          "name": "R03-older-head",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"4533109660f2a8dcde0b79e5a7ffeaf74724d4495c9a1cf079f7b33c55af7905\",\"headSeq\":20,\"nodeId\":\"n3\",\"nonce\":\"0ThCro3xir4aQ5QQhAHWkg==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "54ouzAuERGzfD/5Mpj6IEVYjj6s2Xs31SmrD+yLoIEaBWL8lPmBOJclK7ofdsxSNkjx8vUAsTijXaukAiDNaBA==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": true,
+            "why": "ok",
+            "chain": [
+              "cap-team1",
+              "cap-root"
+            ]
+          },
+          "note": "an OLDER head that is a prefix of this log is fine: authority only shrinks, so evaluating at a newer head is safe"
+        },
+        {
+          "name": "R04-wrong-head-hash",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"8e8eed482f7e2fc9d5236f1efbfdd86f37fbec5df79d7aea7a0bf5a09520f9dd\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"vHsWu8UvKeQiXDfUwCzorw==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "+h9ZoOJV45ZtftkOYWJUcrt1PME45c3688QywSakNjRwPkMCzZkVJj76WfqtqxaolTri/Nm25egKKqkE7qRuDw==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "request head is not a prefix of this log"
+          }
+        },
+        {
+          "name": "R05-head-beyond-log",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":28,\"nodeId\":\"n3\",\"nonce\":\"LIsAoqCFe5MPZjqlJojN3A==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "0vKEOsZ+TQsNP9Aj3+f8Tb07WqpxPngGaP3kzXlVad88csnD+CQXzuue9IPvQyzbvI1fUlDtutc8RJOC2qi8Bg==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "request head is not a prefix of this log"
+          },
+          "note": "the presenter saw a longer log than this verifier: the verifier is rolled back or stale and denies"
+        },
+        {
+          "name": "R06-unknown-caller",
+          "requestJson": "{\"caller\":\"stranger\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"2izucdCpPbTN6GmC/ZDaOw==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "liJc3mAwnEe0C8iQXWEaFONBFq0dGV1Vu5NZFdEj6eg4kbClf6P49dXXYL90c2iI4BX56hrkYt9w6T+79GMuBg==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "unknown caller"
+          }
+        },
+        {
+          "name": "R07-wrong-key",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"eVedQHfMaCJh2PXDpZ5zmQ==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "WnPCABPVYl/DVH1mWdza9/P2sMkN1I1aCrHdzGMlpfNm3Bg0wwN/7ZzcW/R8u5TVNyrNRyLU4nWz5OYhtWFlAg==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "request signature invalid"
+          },
+          "note": "caller worker, signed with mallory's key"
+        },
+        {
+          "name": "R08-short-nonce",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"kHbR4uxqTSo=\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "KTFqAZe/ZSh2TW++x7qX/H44fCn7GDQyC5NSF2J+3vZHHreG7Ze0smCqtWbZ3if2nFG6ZJpYoYGroU6ANrlFBA==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "bad nonce"
+          },
+          "note": "8-byte nonce (hand-built: makeAuthzRequest refuses it)"
+        },
+        {
+          "name": "R09-other-log",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"eTwqCyAnuw/IimBPsql+0w==\",\"resource\":\"mesh/team1/svc\",\"run\":\"other-run\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "ZhyAwHbs3a0g3R2uXqkyL+wHK+lNMaqx/MAKNC+U0kzxL//ZytXpwVJLbOBRZmsDMMu8ESvngQQrxmq4Kp4rDw==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "request bound to another log"
+          }
+        },
+        {
+          "name": "R10-non-canonical",
+          "requestJson": "{\"caller\":\"worker\", \"capId\":\"cap-team1\", \"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\", \"headSeq\":27, \"nodeId\":\"n3\", \"nonce\":\"RNexutnVHcVPymyzktpAIQ==\", \"resource\":\"mesh/team1/svc\", \"run\":\"vec-run-1\", \"scope\":\"deploy\", \"v\":2}",
+          "sigB64": "w7L07n6EhO1UMas9etEVRCw4aRJwZFuyXbudmm6BLiNa+FBs1Ko98zqyHZhESLhsULDuOSSqCKoW3M7ZeQrQDA==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "bad request"
+          },
+          "note": "requestJson with whitespace, validly signed over that text"
+        },
+        {
+          "name": "R11-revoked-cap",
+          "requestJson": "{\"caller\":\"auditor\",\"capId\":\"cap-ro\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"1VfbIGwNoKTWODTnr0EPEA==\",\"resource\":\"mesh/team1/logs\",\"run\":\"vec-run-1\",\"scope\":\"read\",\"v\":2}",
+          "sigB64": "xzbePO17z/5ivQ5fnx3qT2DdiHXR5FK+tfUqzmEoW8IdC0+sm/vCvRRwDAGKu2KNaSZjtet/dccjVPGbv8t+AA==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "revoked: cap-ro"
+          },
+          "note": "a well-formed request for a revoked capability: denied, and its nonce is SPENT"
+        },
+        {
+          "name": "R12-replay-of-denied",
+          "requestJson": "{\"caller\":\"auditor\",\"capId\":\"cap-ro\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"1VfbIGwNoKTWODTnr0EPEA==\",\"resource\":\"mesh/team1/logs\",\"run\":\"vec-run-1\",\"scope\":\"read\",\"v\":2}",
+          "sigB64": "xzbePO17z/5ivQ5fnx3qT2DdiHXR5FK+tfUqzmEoW8IdC0+sm/vCvRRwDAGKu2KNaSZjtet/dccjVPGbv8t+AA==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "replayed request"
+          },
+          "note": "the nonce was consumed before authorize() ran"
+        },
+        {
+          "name": "R13-fresh-nonce",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"C1D+uDXT9okTFqbtOrQWyQ==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "nQjNrVW5Hjvb+6YnD+MI6XUG+0UwSNvs4sDeO6jNzURj8hrpN9DOa+APjhe/wKSOUQRTEi8QncuZRDPri0+FDA==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": true,
+            "why": "ok",
+            "chain": [
+              "cap-team1",
+              "cap-root"
+            ]
+          },
+          "note": "same content as R01 with a fresh nonce"
+        },
+        {
+          "name": "R14-bad-version",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"ttaCX4KzQLFGelpuMasLTA==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":1}",
+          "sigB64": "SmH0yzBKAYP3tsQe4YM6MnqkZWw4b7DMmQNRIFdUhL625gRia0RcNLDPvRZz/TRRSjMfCb3R0EkjH2k+ZzgTCQ==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "bad request"
+          }
+        },
+        {
+          "name": "R15-trust-root-caller",
+          "requestJson": "{\"caller\":\"trust-root\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"fTaNtTM0/qJJXHJuhVYdsg==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "djzEFotl5OD97UrEHm8I7RnNSDbisUr8w8RJc7N6tIIDeM+7Befk8CMbvcar+3MlZeKqSh49wBbf9fvmmcZwCw==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "unknown caller"
+          },
+          "note": "the reserved name is never in agentPubs"
+        },
+        {
+          "name": "R16-nonce-pad-bits",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"AAAAAAAAAAAAAAAAAAAAAB==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "AfWGbrPru14DtrZsePtIb8sNv2VvI8RRA3C2UuBdcF94/FeByqpXTaoyix0831RekNqWiVrcMW85+zTPUIxmDw==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "bad nonce"
+          },
+          "note": "16 bytes under a lenient decoder, but not strict base64"
+        },
+        {
+          "name": "R17-head-seq-zero",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":0,\"nodeId\":\"n3\",\"nonce\":\"/opQ0Q08Vl+Qyh9HaOsiLg==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "QbJlDkLe5q8a7CneNbOhduW8lPE98DHyqLuaz9jdGJWNi4KVoR20jv54U6LGewDQCrQRubpKl0zAv6DyKYtbAg==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "request head is not a prefix of this log"
+          }
+        },
+        {
+          "name": "R18-extra-member",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"extra\":1,\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"8WW2JvRinykBdQSvKbZRZg==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "L7iZ2UhRmLweEJ734rzLf8gxZnN1/mitzV6TtyqHocsm0GhHflUxRFfS1cyOUufmbvWhYwbTe6qWQ0VuRy3nAg==",
+          "replayCache": "shared",
+          "expected": {
+            "allow": false,
+            "why": "bad request"
+          },
+          "note": "closed schema"
+        },
+        {
+          "name": "R19-no-replay-cache",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"2UX52zvjdpv30j/QFTLELw==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "hZ9+tVyJpUITG6cFjzcVUxgUJh3BVx32BSOsNRG90+K1rfQokgcillJZ+MX+guqLUdh8TlALjWujonk5/k09DA==",
+          "replayCache": "none",
+          "expected": {
+            "allow": false,
+            "why": "no replay cache configured"
+          },
+          "note": "an authorizer built without a replay cache denies every signed request"
+        },
+        {
+          "name": "R20-fresh-cache-accepts-replay",
+          "requestJson": "{\"caller\":\"worker\",\"capId\":\"cap-team1\",\"headHash\":\"976c34f3432bccab22f7956a545cb3fa7f3a6ea0f377d8d06b657f63656ca50f\",\"headSeq\":27,\"nodeId\":\"n3\",\"nonce\":\"2UX52zvjdpv30j/QFTLELw==\",\"resource\":\"mesh/team1/svc\",\"run\":\"vec-run-1\",\"scope\":\"deploy\",\"v\":2}",
+          "sigB64": "hZ9+tVyJpUITG6cFjzcVUxgUJh3BVx32BSOsNRG90+K1rfQokgcillJZ+MX+guqLUdh8TlALjWujonk5/k09DA==",
+          "replayCache": "fresh",
+          "expected": {
+            "allow": true,
+            "why": "ok",
+            "chain": [
+              "cap-team1",
+              "cap-root"
+            ]
+          },
+          "note": "the replay cache is VERIFIER state (section 7.2): a verifier that lost it accepts one replay per lost nonce"
+        }
+      ]
+    }
+  },
+  "logVector1": {
+    "note": "tuples over log-vector-1/{pins,entries}.json n1 (REVOKE of cap-team1 at seq 7 kills cap-team1-ro)",
+    "expectedWarnings": [],
+    "tuples": [
+      {
+        "capId": "cap-team1-ro",
+        "resource": "mesh/team1/logs",
+        "scope": "read",
+        "caller": "auditor",
+        "expected": {
+          "allow": false,
+          "why": "revoked: cap-team1"
+        },
+        "note": "a parent REVOKE kills every descendant (R3)"
+      },
+      {
+        "capId": "cap-team1",
+        "resource": "mesh/team1",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "revoked: cap-team1"
+        }
+      },
+      {
+        "capId": "cap-team10",
+        "resource": "mesh/team10/svc",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": true,
+          "why": "ok",
+          "chain": [
+            "cap-team10",
+            "cap-root"
+          ]
+        }
+      },
+      {
+        "capId": "cap-team10",
+        "resource": "mesh/team10",
+        "scope": "deploy",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "out of scope"
+        }
+      },
+      {
+        "capId": "cap-team10",
+        "resource": "mesh/team1",
+        "scope": "read",
+        "caller": "worker",
+        "expected": {
+          "allow": false,
+          "why": "out of scope"
+        }
+      },
+      {
+        "capId": "cap-root",
+        "resource": "mesh/team10",
+        "scope": "deploy",
+        "caller": "orchestrator",
+        "expected": {
+          "allow": true,
+          "why": "ok",
+          "chain": [
+            "cap-root"
+          ]
+        }
+      }
+    ]
+  }
+}

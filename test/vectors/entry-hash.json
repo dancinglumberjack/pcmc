@@ -1,0 +1,108 @@
+{
+  "vector": "entry-hash",
+  "pcmc": "v0.2",
+  "spec": [
+    "§1.4 tags",
+    "§1.6 genesis literal",
+    "§2.1 entries"
+  ],
+  "rules": {
+    "preimage": "PCMC/v2/entry|<run>|<nodeId>|<prevHash>|<seq>|<type>|<bodyJson>",
+    "hashHex": "lowercase hex sha256 over the UTF-8 bytes of the preimage",
+    "edSig": "Ed25519 over utf8('PCMC/v2/entry-sig|' + hashHex), raw 64-byte signature in strict base64",
+    "genesisPrevHash": "GENESIS::<run>::<nodeId>"
+  },
+  "proves": "the exact preimage bytes (ASCII, non-ASCII, '|' inside bodyJson), the hash and the deterministic Ed25519 signature for entries a clean-room implementation can recompute",
+  "doesNotProve": "chain or anchor validity (see log-vector-1)",
+  "items": [
+    {
+      "name": "genesis-ascii",
+      "run": "vec-run-1",
+      "node": "n1",
+      "seq": 1,
+      "type": "CLAIM",
+      "prevHash": "GENESIS::vec-run-1::n1",
+      "bodyJson": "{\"claimId\":\"c1\",\"text\":\"hello\"}",
+      "preimage": "PCMC/v2/entry|vec-run-1|n1|GENESIS::vec-run-1::n1|1|CLAIM|{\"claimId\":\"c1\",\"text\":\"hello\"}",
+      "preimageUtf8Hex": "50434d432f76322f656e7472797c7665632d72756e2d317c6e317c47454e455349533a3a7665632d72756e2d313a3a6e317c317c434c41494d7c7b22636c61696d4964223a226331222c2274657874223a2268656c6c6f227d",
+      "hashHex": "cbcb963ff1979fa6afef00489a7301938a3a678b77c7dd54c253bf03043c4bd0",
+      "edSigMessage": "PCMC/v2/entry-sig|cbcb963ff1979fa6afef00489a7301938a3a678b77c7dd54c253bf03043c4bd0",
+      "nodeEdSeedLabel": "ed25519/node-n1",
+      "nodeEdSeedHex": "98b604a9af7e25ac8cdcf1dbd1f8066762de63987093bee0e3d0d9f21321c06a",
+      "nodeEdPubB64": "Vhsxzfg7btaASE3bR56GOAnO/KT5CmR41uicaVC22uA=",
+      "edSig": "EXDK1Coj+liIoGEn+pll1+1Koro6GsXZmEk+tbfSAe6kQ1NFJmMXzCA2XrX93L5MfVowTthi+4OYpCj8OYB1AA==",
+      "note": "seq 1: prevHash is the genesis literal"
+    },
+    {
+      "name": "non-ascii-body",
+      "run": "vec-run-1",
+      "node": "n1",
+      "seq": 4,
+      "type": "CLAIM",
+      "prevHash": "eeb9f702afbcd52e5f24e198125acb1a6048d2004fc036c901e9fb9a50403c30",
+      "bodyJson": "{\"claimId\":\"c2\",\"ctrl\":\"\\u001f\",\"text\":\"héllo 😀 — U+2028:  U+007F: pipe:|\",\"zero\":\"\\u0000\"}",
+      "preimage": "PCMC/v2/entry|vec-run-1|n1|eeb9f702afbcd52e5f24e198125acb1a6048d2004fc036c901e9fb9a50403c30|4|CLAIM|{\"claimId\":\"c2\",\"ctrl\":\"\\u001f\",\"text\":\"héllo 😀 — U+2028:  U+007F: pipe:|\",\"zero\":\"\\u0000\"}",
+      "preimageUtf8Hex": "50434d432f76322f656e7472797c7665632d72756e2d317c6e317c656562396637303261666263643532653566323465313938313235616362316136303438643230303466633033366339303165396662396135303430336333307c347c434c41494d7c7b22636c61696d4964223a226332222c226374726c223a225c7530303166222c2274657874223a2268c3a96c6c6f20f09f988020e2809420552b323032383ae280a820552b303037463a7f20706970653a7c222c227a65726f223a225c7530303030227d",
+      "hashHex": "794cfbb62577009e2b1e9fff648d5bfbc5495e139d0edf22284dffd1795c2cee",
+      "edSigMessage": "PCMC/v2/entry-sig|794cfbb62577009e2b1e9fff648d5bfbc5495e139d0edf22284dffd1795c2cee",
+      "nodeEdSeedLabel": "ed25519/node-n1",
+      "nodeEdSeedHex": "98b604a9af7e25ac8cdcf1dbd1f8066762de63987093bee0e3d0d9f21321c06a",
+      "nodeEdPubB64": "Vhsxzfg7btaASE3bR56GOAnO/KT5CmR41uicaVC22uA=",
+      "edSig": "DFjU7Bd6YfzhimlM112IadkL0PPkPUhU//CPKpUp+KPjAHIgZouiCQTargeIfmYe2K7nl6wyoGdQNenITc4WDA==",
+      "note": "bodyJson holds raw UTF-8 (e-acute, U+1F600, U+2014, U+2028, U+007F) plus escaped U+001F and U+0000; the hash is over UTF-8 bytes"
+    },
+    {
+      "name": "pipe-in-body",
+      "run": "vec-run-1",
+      "node": "n1",
+      "seq": 6,
+      "type": "CLAIM",
+      "prevHash": "7d071cfc6ad61b14960fcbda8b83cb7d59f7f1023465f33a54a5b63ab0237ed8",
+      "bodyJson": "{\"claimId\":\"c3\",\"note\":\"a|b|c\"}",
+      "preimage": "PCMC/v2/entry|vec-run-1|n1|7d071cfc6ad61b14960fcbda8b83cb7d59f7f1023465f33a54a5b63ab0237ed8|6|CLAIM|{\"claimId\":\"c3\",\"note\":\"a|b|c\"}",
+      "preimageUtf8Hex": "50434d432f76322f656e7472797c7665632d72756e2d317c6e317c376430373163666336616436316231343936306663626461386238336362376435396637663130323334363566333361353461356236336162303233376564387c367c434c41494d7c7b22636c61696d4964223a226333222c226e6f7465223a22617c627c63227d",
+      "hashHex": "258a94b434b1e524e5c3332e5f867523f66760469a2a34f0e72067dbe80b3a54",
+      "edSigMessage": "PCMC/v2/entry-sig|258a94b434b1e524e5c3332e5f867523f66760469a2a34f0e72067dbe80b3a54",
+      "nodeEdSeedLabel": "ed25519/node-n1",
+      "nodeEdSeedHex": "98b604a9af7e25ac8cdcf1dbd1f8066762de63987093bee0e3d0d9f21321c06a",
+      "nodeEdPubB64": "Vhsxzfg7btaASE3bR56GOAnO/KT5CmR41uicaVC22uA=",
+      "edSig": "1vyjpGhqimuZ/B84BBPB9esmLIlMB1gM5f8mpM9v7BHGoq2mBGiqJEvO/IgGq+XH58MdznFJixXNFH2OAbWFCw==",
+      "note": "'|' inside bodyJson is harmless: bodyJson is the LAST preimage field and every earlier field has a fixed alphabet"
+    },
+    {
+      "name": "revoke-entry",
+      "run": "vec-run-1",
+      "node": "n1",
+      "seq": 7,
+      "type": "REVOKE",
+      "prevHash": "258a94b434b1e524e5c3332e5f867523f66760469a2a34f0e72067dbe80b3a54",
+      "bodyJson": "{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-team1\\\",\\\"nodeId\\\":\\\"n1\\\",\\\"revoker\\\":\\\"orchestrator\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"v\\\":2}\",\"revokerSig\":\"CJlxdOR4r8/lFqZloBGXRL0JBx+vwSgzAj8ihQRD4DxZQn6GcjaZwJNsVKI1E6yUy6uMdsq8GUGyE/2rYEnVBw==\"}",
+      "preimage": "PCMC/v2/entry|vec-run-1|n1|258a94b434b1e524e5c3332e5f867523f66760469a2a34f0e72067dbe80b3a54|7|REVOKE|{\"revokeJson\":\"{\\\"capId\\\":\\\"cap-team1\\\",\\\"nodeId\\\":\\\"n1\\\",\\\"revoker\\\":\\\"orchestrator\\\",\\\"run\\\":\\\"vec-run-1\\\",\\\"v\\\":2}\",\"revokerSig\":\"CJlxdOR4r8/lFqZloBGXRL0JBx+vwSgzAj8ihQRD4DxZQn6GcjaZwJNsVKI1E6yUy6uMdsq8GUGyE/2rYEnVBw==\"}",
+      "preimageUtf8Hex": "50434d432f76322f656e7472797c7665632d72756e2d317c6e317c323538613934623433346231653532346535633333333265356638363735323366363637363034363961326133346630653732303637646265383062336135347c377c5245564f4b457c7b227265766f6b654a736f6e223a227b5c2263617049645c223a5c226361702d7465616d315c222c5c226e6f646549645c223a5c226e315c222c5c227265766f6b65725c223a5c226f7263686573747261746f725c222c5c2272756e5c223a5c227665632d72756e2d315c222c5c22765c223a327d222c227265766f6b6572536967223a22434a6c78644f523472382f6c46715a6c6f424758524c304a42782b767753677a416a3869685152443444785a516e3647636a615a774a4e73564b4931453679557936754d6473713847554779452f327259456e5642773d3d227d",
+      "hashHex": "dabdee0a7ab4c4c603d8e49e95d7fb9cafb4cbc5260ddac14030ac5e5f3a30e6",
+      "edSigMessage": "PCMC/v2/entry-sig|dabdee0a7ab4c4c603d8e49e95d7fb9cafb4cbc5260ddac14030ac5e5f3a30e6",
+      "nodeEdSeedLabel": "ed25519/node-n1",
+      "nodeEdSeedHex": "98b604a9af7e25ac8cdcf1dbd1f8066762de63987093bee0e3d0d9f21321c06a",
+      "nodeEdPubB64": "Vhsxzfg7btaASE3bR56GOAnO/KT5CmR41uicaVC22uA=",
+      "edSig": "uvQKDTzKbBgLPmdCpUoXEwhvl7uBBnQWkILSV64NLypIbt8EsF2yQj5FIAQheE4IrJzMS7ZKrftJgnSK2jSbBg=="
+    },
+    {
+      "name": "synthetic-genesis-lookalike-body",
+      "run": "r",
+      "node": "n",
+      "seq": 1,
+      "type": "CLAIM",
+      "prevHash": "GENESIS::r::n",
+      "bodyJson": "{\"a\":\"|\",\"z\":\"GENESIS::r::n|2|CLAIM\"}",
+      "preimage": "PCMC/v2/entry|r|n|GENESIS::r::n|1|CLAIM|{\"a\":\"|\",\"z\":\"GENESIS::r::n|2|CLAIM\"}",
+      "preimageUtf8Hex": "50434d432f76322f656e7472797c727c6e7c47454e455349533a3a723a3a6e7c317c434c41494d7c7b2261223a227c222c227a223a2247454e455349533a3a723a3a6e7c327c434c41494d227d",
+      "hashHex": "56f7d829d3580fb779598d907deade393b71d6f9b29aa6fa6c1f8e4142f98977",
+      "edSigMessage": "PCMC/v2/entry-sig|56f7d829d3580fb779598d907deade393b71d6f9b29aa6fa6c1f8e4142f98977",
+      "nodeEdSeedLabel": "ed25519/stranger",
+      "nodeEdSeedHex": "3e149e1545e59302664bb8e60ed935c0f6a1abc5129f914d380673c960aa0118",
+      "nodeEdPubB64": "Nxtedha59H22IegC7YZU3rXHiVMc2DucOmqepRhvSGI=",
+      "edSig": "TiiWndqzzPyjit8NOwbuMbutO4jLRr14CsRV0LCZ5sIXU7vhEORsj7fdHcvKFYCfm/7+uLXI6SnLbcAKl12LBA==",
+      "note": "body text that imitates a genesis literal and extra '|' separators cannot shift field boundaries"
+    }
+  ]
+}

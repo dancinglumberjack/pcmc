@@ -1,0 +1,30 @@
+{
+  "name": "pcmc",
+  "version": "0.2.0",
+  "description": "Proof-Carrying Mesh Coordination — a PQC-anchored, authority-separated, equivocation-attributable coordination protocol for agent/mesh networks (an integration profile of standard primitives), with a public break-it challenge.",
+  "type": "module",
+  "license": "MIT",
+  "author": "The PCMC Authors",
+  "scripts": {
+    "test": "node test/adversarial.mjs",
+    "test:all": "node test/smoke.mjs && node test/adversarial.mjs && node test/regressions.mjs && node test/redteam-followups.mjs && node test/seal-test.mjs && node test/differential.mjs && node test/fuzz.mjs && node test/check-vectors.mjs && node challenge/selftest-scorer.mjs",
+    "smoke": "node test/smoke.mjs",
+    "regressions": "node test/regressions.mjs",
+    "redteam": "node test/redteam-followups.mjs",
+    "fuzz": "node test/fuzz.mjs",
+    "differential": "node test/differential.mjs",
+    "seal": "node test/seal-test.mjs",
+    "vectors:gen": "node test/gen-vectors.mjs",
+    "vectors:check": "node test/check-vectors.mjs",
+    "vectors:py": "python -I test/verify_vectors.py test/vectors",
+    "selftest": "node challenge/selftest-scorer.mjs",
+    "gen": "node challenge/generate-target.mjs",
+    "check": "node challenge/check-break.mjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

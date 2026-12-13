@@ -1,0 +1,590 @@
+{
+  "vector": "jcs",
+  "pcmc": "v0.2",
+  "spec": [
+    "§1.1",
+    "§1.7",
+    "RFC 8785"
+  ],
+  "rules": {
+    "canonical": "RFC 8785: members sorted by UTF-16 code units; numbers per ECMAScript Number::toString; strings escaped as JSON.stringify does (short escapes for \\b \\f \\n \\r \\t \\\" \\\\, lowercase \\u00xx for other controls below U+0020, everything else raw including U+007F, U+2028, U+2029 and non-BMP characters)",
+    "parseCanonical": "accepts a text iff it is a JSON object text of at most 1,000,000 characters AND jcs(parse(text)) === text; a strict parser (no duplicate members, no NaN/Infinity, no lone surrogates) must be used",
+    "lone_surrogates": "MUST be rejected (RFC 8785 §3.2.2.2 note; spec §1.1, §6.6)"
+  },
+  "fields": {
+    "inputText": "the JSON text under test",
+    "jcs": "jcs(parse(inputText)) when the text parses and canonicalises, else null",
+    "parseCanonicalAccepts": "whether parseCanonical(inputText) accepts (object texts that are already canonical)",
+    "reject": "true when the text must be refused by jcs/parseCanonical",
+    "scope": "'jcs-only' items are non-object values: jcs() canonicalises them, parseCanonical never accepts them"
+  },
+  "proves": "the canonical form of each input under RFC 8785 as the reference implements it, including the ECMAScript number grammar and UTF-16 member ordering",
+  "doesNotProve": "conformance on inputs not listed; a verifier in another language must still implement the full RFC",
+  "items": [
+    {
+      "name": "num-1.0",
+      "inputText": "{\"n\":1.0}",
+      "jcs": "{\"n\":1}",
+      "parseCanonicalAccepts": false,
+      "note": "1.0 parses to the double 1; the text is not canonical"
+    },
+    {
+      "name": "num-1e21",
+      "inputText": "{\"n\":1e21}",
+      "jcs": "{\"n\":1e+21}",
+      "parseCanonicalAccepts": false,
+      "note": "exponent form starts at 1e21, with an explicit '+'"
+    },
+    {
+      "name": "num-1e+21-canonical",
+      "inputText": "{\"n\":1e+21}",
+      "jcs": "{\"n\":1e+21}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "num-1e20",
+      "inputText": "{\"n\":1e20}",
+      "jcs": "{\"n\":100000000000000000000}",
+      "parseCanonicalAccepts": false,
+      "note": "below 1e21 numbers are written positionally"
+    },
+    {
+      "name": "num-1e-7",
+      "inputText": "{\"n\":1e-7}",
+      "jcs": "{\"n\":1e-7}",
+      "parseCanonicalAccepts": true,
+      "note": "exponent form below 1e-6"
+    },
+    {
+      "name": "num-1e-6",
+      "inputText": "{\"n\":1e-6}",
+      "jcs": "{\"n\":0.000001}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "num-0.000001-canonical",
+      "inputText": "{\"n\":0.000001}",
+      "jcs": "{\"n\":0.000001}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "num-negative-zero-int",
+      "inputText": "{\"n\":-0}",
+      "jcs": "{\"n\":0}",
+      "parseCanonicalAccepts": false,
+      "note": "-0 serializes as 0"
+    },
+    {
+      "name": "num-negative-zero-float",
+      "inputText": "{\"n\":-0.0}",
+      "jcs": "{\"n\":0}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "num-0.1+0.2",
+      "inputText": "{\"n\":0.30000000000000004}",
+      "jcs": "{\"n\":0.30000000000000004}",
+      "parseCanonicalAccepts": true,
+      "note": "shortest round-trip digits"
+    },
+    {
+      "name": "num-2^53-1",
+      "inputText": "{\"n\":9007199254740991}",
+      "jcs": "{\"n\":9007199254740991}",
+      "parseCanonicalAccepts": true,
+      "note": "largest strict integer"
+    },
+    {
+      "name": "num-2^53+1-rounds",
+      "inputText": "{\"n\":9007199254740993}",
+      "jcs": "{\"n\":9007199254740992}",
+      "parseCanonicalAccepts": false,
+      "note": "JSON numbers are doubles: 2^53+1 rounds to 2^53, so the text is not canonical. A language with big integers must still treat the literal as a double here."
+    },
+    {
+      "name": "num-1E2",
+      "inputText": "{\"n\":1E2}",
+      "jcs": "{\"n\":100}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "num-100.0",
+      "inputText": "{\"n\":100.0}",
+      "jcs": "{\"n\":100}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "num-1.50",
+      "inputText": "{\"n\":1.50}",
+      "jcs": "{\"n\":1.5}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "num-1.5e300",
+      "inputText": "{\"n\":1.5e300}",
+      "jcs": "{\"n\":1.5e+300}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "num-min-subnormal",
+      "inputText": "{\"n\":5e-324}",
+      "jcs": "{\"n\":5e-324}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "num-max-double",
+      "inputText": "{\"n\":1.7976931348623157e308}",
+      "jcs": "{\"n\":1.7976931348623157e+308}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "num-21-digits-positional",
+      "inputText": "{\"n\":123456789012345680000}",
+      "jcs": "{\"n\":123456789012345680000}",
+      "parseCanonicalAccepts": true,
+      "note": "1.2345678901234568e20 has n=21 digits before the point: positional"
+    },
+    {
+      "name": "num-22-digits-exponent",
+      "inputText": "{\"n\":1234567890123456800000}",
+      "jcs": "{\"n\":1.2345678901234568e+21}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "num-0.1",
+      "inputText": "{\"n\":0.1}",
+      "jcs": "{\"n\":0.1}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "num-negative-small",
+      "inputText": "{\"n\":-1.5e-10}",
+      "jcs": "{\"n\":-1.5e-10}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "num-100",
+      "inputText": "{\"n\":100}",
+      "jcs": "{\"n\":100}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "num-1e400-overflow",
+      "inputText": "{\"n\":1e400}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "parses to Infinity; JCS throws on non-finite numbers"
+    },
+    {
+      "name": "num-NaN-literal",
+      "inputText": "{\"n\":NaN}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "NaN is not JSON (RFC 8259). Note: Python json.loads ACCEPTS NaN unless parse_constant rejects it"
+    },
+    {
+      "name": "num-Infinity-literal",
+      "inputText": "{\"n\":Infinity}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "not JSON; same Python caveat"
+    },
+    {
+      "name": "num-negative-Infinity-literal",
+      "inputText": "{\"n\":-Infinity}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "not JSON; same Python caveat"
+    },
+    {
+      "name": "num-leading-zero",
+      "inputText": "{\"n\":01}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "invalid JSON number"
+    },
+    {
+      "name": "num-plus-sign",
+      "inputText": "{\"n\":+1}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "invalid JSON number"
+    },
+    {
+      "name": "num-leading-dot",
+      "inputText": "{\"n\":.5}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "invalid JSON number"
+    },
+    {
+      "name": "num-trailing-dot",
+      "inputText": "{\"n\":1.}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "invalid JSON number"
+    },
+    {
+      "name": "num-hex",
+      "inputText": "{\"n\":0x10}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "invalid JSON number"
+    },
+    {
+      "name": "str-quote-backslash",
+      "inputText": "{\"s\":\"a\\\"b\\\\c\"}",
+      "jcs": "{\"s\":\"a\\\"b\\\\c\"}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "str-control-1f-lowercase",
+      "inputText": "{\"s\":\"\\u001f\"}",
+      "jcs": "{\"s\":\"\\u001f\"}",
+      "parseCanonicalAccepts": true,
+      "note": "control characters use lowercase \\u00xx"
+    },
+    {
+      "name": "str-control-1f-uppercase",
+      "inputText": "{\"s\":\"\\u001F\"}",
+      "jcs": "{\"s\":\"\\u001f\"}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "str-del-escaped",
+      "inputText": "{\"s\":\"\\u007f\"}",
+      "jcs": "{\"s\":\"\"}",
+      "parseCanonicalAccepts": false,
+      "note": "U+007F is NOT a control character for JSON: emitted raw"
+    },
+    {
+      "name": "str-del-raw",
+      "inputText": "{\"s\":\"\"}",
+      "jcs": "{\"s\":\"\"}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "str-u2028-u2029-escaped",
+      "inputText": "{\"s\":\"\\u2028\\u2029\"}",
+      "jcs": "{\"s\":\"  \"}",
+      "parseCanonicalAccepts": false,
+      "note": "U+2028/U+2029 are emitted raw (ECMAScript JSON.stringify does not escape them)"
+    },
+    {
+      "name": "str-u2028-u2029-raw",
+      "inputText": "{\"s\":\"  \"}",
+      "jcs": "{\"s\":\"  \"}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "str-e-acute-raw",
+      "inputText": "{\"s\":\"é\"}",
+      "jcs": "{\"s\":\"é\"}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "str-e-acute-escaped",
+      "inputText": "{\"s\":\"\\u00e9\"}",
+      "jcs": "{\"s\":\"é\"}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "str-emoji-raw",
+      "inputText": "{\"s\":\"😀\"}",
+      "jcs": "{\"s\":\"😀\"}",
+      "parseCanonicalAccepts": true,
+      "note": "U+1F600: four UTF-8 bytes, two UTF-16 code units"
+    },
+    {
+      "name": "str-emoji-escaped-pair",
+      "inputText": "{\"s\":\"\\ud83d\\ude00\"}",
+      "jcs": "{\"s\":\"😀\"}",
+      "parseCanonicalAccepts": false,
+      "note": "a VALID surrogate pair written as escapes is decoded and emitted raw"
+    },
+    {
+      "name": "str-short-escapes",
+      "inputText": "{\"s\":\"\\b\\f\\n\\r\\t\"}",
+      "jcs": "{\"s\":\"\\b\\f\\n\\r\\t\"}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "str-long-escapes-to-short",
+      "inputText": "{\"s\":\"\\u0008\\u000c\\u000a\\u000d\\u0009\"}",
+      "jcs": "{\"s\":\"\\b\\f\\n\\r\\t\"}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "str-solidus-escaped",
+      "inputText": "{\"s\":\"\\/\"}",
+      "jcs": "{\"s\":\"/\"}",
+      "parseCanonicalAccepts": false,
+      "note": "'/' is never escaped"
+    },
+    {
+      "name": "str-nul",
+      "inputText": "{\"s\":\"\\u0000\"}",
+      "jcs": "{\"s\":\"\\u0000\"}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "str-key-with-escapes",
+      "inputText": "{\"a\\\"b\":1}",
+      "jcs": "{\"a\\\"b\":1}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "str-rfc8785-example",
+      "inputText": "{\"s\":\"\\u20ac$\\u000F\\u000aA'\\u0042\\u0022\\u005c\\\\\\\"\\/\"}",
+      "jcs": "{\"s\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}",
+      "parseCanonicalAccepts": false,
+      "note": "the string from RFC 8785 Appendix B"
+    },
+    {
+      "name": "str-lone-high-surrogate",
+      "inputText": "{\"s\":\"\\ud800\"}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "lone high surrogate. RFC 8785 §3.2.2.2 note: a lone surrogate has no UTF-8 form, so two implementations could never agree on its bytes; it MUST be an error (spec §1.1 / §6.6). JavaScript's JSON.parse accepts the escape, so the reference rejects it in jcs() with String.prototype.isWellFormed(); a strict parser in another language must scan for it"
+    },
+    {
+      "name": "str-lone-low-surrogate",
+      "inputText": "{\"s\":\"\\udc00\"}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "lone low surrogate (same rule)"
+    },
+    {
+      "name": "str-lone-surrogate-in-key",
+      "inputText": "{\"\\udfff\":1}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "lone surrogate in a member name (same rule)"
+    },
+    {
+      "name": "str-reversed-surrogate-pair",
+      "inputText": "{\"s\":\"\\ude00\\ud83d\"}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "low surrogate followed by high surrogate: two lone surrogates, not a pair"
+    },
+    {
+      "name": "str-raw-lone-surrogate-after-pair",
+      "inputText": "{\"s\":\"\\ud83d\\ude00\\ud83d\"}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "a valid pair followed by a lone high surrogate"
+    },
+    {
+      "name": "str-raw-control-char",
+      "inputText": "{\"s\":\"\t\"}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "an unescaped control character (a real TAB byte) is invalid JSON"
+    },
+    {
+      "name": "str-bad-escape",
+      "inputText": "{\"s\":\"\\q\"}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "invalid escape"
+    },
+    {
+      "name": "str-short-unicode-escape",
+      "inputText": "{\"s\":\"\\u12\"}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "invalid escape"
+    },
+    {
+      "name": "keys-integer-like-sorted",
+      "inputText": "{\"10\":1,\"9\":2,\"a\":3}",
+      "jcs": "{\"10\":1,\"9\":2,\"a\":3}",
+      "parseCanonicalAccepts": true,
+      "note": "\"10\" < \"9\" < \"a\" as strings; never numeric order"
+    },
+    {
+      "name": "keys-integer-like-unsorted",
+      "inputText": "{\"a\":3,\"9\":2,\"10\":1}",
+      "jcs": "{\"10\":1,\"9\":2,\"a\":3}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "keys-utf16-not-codepoint-order",
+      "inputText": "{\"😀\":1,\"ﬁ\":2,\"a\":3}",
+      "jcs": "{\"a\":3,\"😀\":1,\"ﬁ\":2}",
+      "parseCanonicalAccepts": false,
+      "note": "U+1F600 is 0xD83D 0xDE00 in UTF-16 and sorts BEFORE U+FB01 (the ligature fi); code-point order would put U+FB01 first"
+    },
+    {
+      "name": "keys-case",
+      "inputText": "{\"B\":1,\"a\":2,\"A\":3,\"b\":4}",
+      "jcs": "{\"A\":3,\"B\":1,\"a\":2,\"b\":4}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "keys-empty-first",
+      "inputText": "{\"a\":2,\"\":1}",
+      "jcs": "{\"\":1,\"a\":2}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "keys-ascii-before-latin1",
+      "inputText": "{\"é\":1,\"z\":2}",
+      "jcs": "{\"z\":2,\"é\":1}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "keys-prototype-names",
+      "inputText": "{\"__proto__\":1,\"constructor\":2}",
+      "jcs": "{\"__proto__\":1,\"constructor\":2}",
+      "parseCanonicalAccepts": true,
+      "note": "own-property semantics: these are ordinary members"
+    },
+    {
+      "name": "keys-duplicate",
+      "inputText": "{\"a\":1,\"a\":2}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "duplicate member (JSON.parse keeps the last; re-emission differs; a strict parser rejects outright)"
+    },
+    {
+      "name": "keys-duplicate-nested",
+      "inputText": "{\"a\":{\"b\":1,\"b\":2}}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "duplicate member in a nested object"
+    },
+    {
+      "name": "struct-empties-and-literals",
+      "inputText": "{\"a\":[],\"b\":{},\"c\":[[]],\"d\":[{}],\"e\":null,\"f\":true,\"g\":false}",
+      "jcs": "{\"a\":[],\"b\":{},\"c\":[[]],\"d\":[{}],\"e\":null,\"f\":true,\"g\":false}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "struct-nested",
+      "inputText": "{\"a\":{\"b\":{\"c\":[1,[2,[3,{\"d\":[]}]]]}}}",
+      "jcs": "{\"a\":{\"b\":{\"c\":[1,[2,[3,{\"d\":[]}]]]}}}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "struct-empty-object",
+      "inputText": "{}",
+      "jcs": "{}",
+      "parseCanonicalAccepts": true
+    },
+    {
+      "name": "struct-whitespace",
+      "inputText": "{ \"a\" : 1 }",
+      "jcs": "{\"a\":1}",
+      "parseCanonicalAccepts": false,
+      "note": "whitespace is not canonical"
+    },
+    {
+      "name": "struct-trailing-newline",
+      "inputText": "{\"a\":1}\n",
+      "jcs": "{\"a\":1}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "struct-crlf",
+      "inputText": "{\"a\":1}\r\n",
+      "jcs": "{\"a\":1}",
+      "parseCanonicalAccepts": false
+    },
+    {
+      "name": "struct-trailing-comma",
+      "inputText": "{\"a\":1,}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "invalid JSON"
+    },
+    {
+      "name": "struct-single-quotes",
+      "inputText": "{'a':1}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "invalid JSON"
+    },
+    {
+      "name": "struct-comment",
+      "inputText": "{\"a\":1}//c",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "comments are not JSON"
+    },
+    {
+      "name": "struct-unquoted-key",
+      "inputText": "{a:1}",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "invalid JSON"
+    },
+    {
+      "name": "struct-null-top-level-for-parseCanonical",
+      "inputText": "null",
+      "jcs": null,
+      "parseCanonicalAccepts": false,
+      "reject": true,
+      "reason": "parseCanonical accepts plain objects only (null, arrays and scalars are rejected)"
+    },
+    {
+      "name": "scalar-array",
+      "inputText": "[1,2,\"x\"]",
+      "jcs": "[1,2,\"x\"]",
+      "parseCanonicalAccepts": false,
+      "scope": "jcs-only (parseCanonical accepts plain objects only)"
+    },
+    {
+      "name": "scalar-array-whitespace",
+      "inputText": "[ 1 , 2 ]",
+      "jcs": "[1,2]",
+      "parseCanonicalAccepts": false,
+      "scope": "jcs-only (parseCanonical accepts plain objects only)"
+    },
+    {
+      "name": "scalar-1e21",
+      "inputText": "1e21",
+      "jcs": "1e+21",
+      "parseCanonicalAccepts": false,
+      "scope": "jcs-only (parseCanonical accepts plain objects only)"
+    },
+    {
+      "name": "scalar-string",
+      "inputText": "\"str\"",
+      "jcs": "\"str\"",
+      "parseCanonicalAccepts": false,
+      "scope": "jcs-only (parseCanonical accepts plain objects only)"
+    },
+    {
+      "name": "scalar-true",
+      "inputText": "true",
+      "jcs": "true",
+      "parseCanonicalAccepts": false,
+      "scope": "jcs-only (parseCanonical accepts plain objects only)"
+    }
+  ]
+}
