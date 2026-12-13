@@ -45,7 +45,7 @@ policyNode.append("CLAIM", { claimId: "c2" });
 const A2 = makeAnchor(policyNode, { epoch: 1, epochKp: ep1, witnesses: [w1, w2], k: K, rotateTo: ep2 }); // closes epoch 1; w3 offline
 policyNode.append("CLAIM", { claimId: "c3" });
 check("same-epoch anchor after a closing anchor is refused by witnesses", throwsWith(() => makeAnchor(policyNode, { epoch: 1, epochKp: ep1, witnesses, k: K }), /closed by a rotation commitment/));
-policyNode.anchors.pop(); // drop the refused (recorded) anchor so the honest chain continues
+policyNode.anchors.pop(); // drop the refused (recorded) anchor so the chain continues; it stays a node-signed statement and the detector reports a coordinator fork if it is presented (spec 3.3)
 const A3 = makeAnchor(policyNode, { epoch: 2, epochKp: ep2, witnesses, k: K });                          // w3 catches up (A2 supplied)
 check("A3 carries all three witnesses after w3 catch-up", A3.witnessSigs.map((w) => w.id).sort().join() === "w1,w2,w3", A3.witnessSigs.map((w) => w.id));
 policyNode.append("CLAIM", { claimId: "c4" });

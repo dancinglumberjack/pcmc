@@ -23,8 +23,8 @@ opened.
 Second part, added later on 2026-12-13: the same report raised four further items (P1 to P4) and came with
 replication scripts. They were handled the same way and are recorded under "Second part" and "Replication
 report" below. Summary of the second part: no break. One claim-wording correction (P2), two spec
-clarifications (P1, P4), one item already covered (P3), one open item on the wording of §3.3 and §3.4. Text
-only: no code, scorer, vector or target change.
+clarifications (P1, P4), one item already covered (P3), one further item on the wording of §3.3 and §3.4, since resolved in
+text. Text only: no code, scorer, vector or target change (one test comment was reworded).
 
 ---
 
@@ -204,10 +204,10 @@ epochs, with `minEpoch` 2 and `knownHead` at seq 12.
   verdicts (32 combinations for the coordinator, 8 for the relay).
 
 **Disposition: CLARIFIED.** One sentence added to §3.4 after the missing-link rule. No code change. A rule that
-would convict on a common parent alone was considered and not adopted in v0.2: it depends on the open item
+would convict on a common parent alone was considered and not adopted in v0.2: it depends on the dropped-anchor item
 below, and it would change three pinned expectations and the vectors.
 
-**Open item found while checking P1 (not resolved).** §3.4 says "Honest multiple anchors per epoch, honest
+**Dropped anchors: item found while checking P1 (resolved in text).** §3.4 said "Honest multiple anchors per epoch, honest
 rotations, partial anchor sets and junk logs never produce a fork." §3.3 lets a coordinator drop an anchor that
 every witness explicitly refused. What we observed, following the steps of `test/smoke.mjs` with three stateful
 witnesses configured with `trustOrigin`:
@@ -227,8 +227,13 @@ witnesses configured with `trustOrigin`:
   coordinator's verified signatures are on both records.
 
 Only this one refusal cause was exercised. The finding assumes some party kept the dropped, node-signed anchor.
-The resolution, either tightening the §3.3 allowance or qualifying the §3.4 sentence, is undecided. Neither
-sentence has been changed, and the comment in `test/smoke.mjs` is unchanged.
+**Disposition: CLARIFIED.** The allowance is kept and both sentences now say what happens. §3.3 states that a
+dropped anchor remains a node-signed statement that any witness that received it can present, and that the
+detector reports a coordinator fork between it and any later anchor that does not chain through it, so dropping
+is safe only for an anchor that never left the coordinator. §3.4 qualifies "never produce a fork" accordingly.
+The comment in `test/smoke.mjs` no longer calls that flow the honest chain. No rule, code or detector behaviour
+changed. Removing the allowance, with a recovery path for an anchor no witness will sign, is left for a later
+version.
 
 ## P2: the compromise bound named only sk(e)
 
