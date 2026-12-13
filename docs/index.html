@@ -96,10 +96,9 @@ footer{margin-top:88px;padding-top:24px;border-top:1px solid var(--line);color:v
     <span class="pill">Open challenge &middot; PCMC v0.2</span>
     <h1>Help us break PCMC.</h1>
     <p class="q">When autonomous systems share work, whose record can you trust?</p>
-    <p>Agents and robots increasingly work across different teams, vendors and networks. When their records disagree, operators need a way to check who received authority, what was agreed, and whether anyone signed conflicting statements.</p>
-    <p>PCMC is an experimental coordination protocol built to make those questions independently checkable. Now we need people who didn&rsquo;t build it to find where it fails.</p>
-    <p>The source, the specification and a frozen challenge target are public. You get the public evidence. You don&rsquo;t get the secret keys.</p>
-    <p class="ink">Can you make the verifier accept a forged record? Hide a conflicting history? Bypass a revocation? Recover the sealed secret?</p>
+    <p>When agents and robots share work, their records can disagree. PCMC is an experimental protocol for checking who had authority, what was agreed, and who signed conflicting statements.</p>
+    <p>We&rsquo;ve published the source, the specification and a frozen target. Help us find where the implementation fails.</p>
+    <p class="ink">Make it accept a forged record. Trigger a false accusation. Bypass a revoked permission.</p>
     <div class="cta"><a class="btn" href="#run">Try to break it &rarr;</a><a class="btn ghost" href="https://github.com/dancinglumberjack/pcmc/blob/main/RED-TEAM-BRIEF.md">Read the attack brief &nearr;</a></div>
     <p class="fine">Runs locally. No hosted target. Public credit and a named regression test for verified breaks. No monetary bounty.</p>
   </div>
@@ -111,11 +110,13 @@ footer{margin-top:88px;padding-top:24px;border-top:1px solid var(--line);color:v
     <h2>A verifier that accepts a lie defeats the point.</h2>
     <p>Signatures alone don&rsquo;t establish that a coordination system handles conflicting histories, delegated authority or revoked permissions correctly. The implementation has to enforce those rules together.</p>
     <p>That is what this challenge puts under scrutiny: the encoding, the verification rules, the authority checks and the scorer itself.</p>
+    <p>So far, testing has been conducted by the maintainers and AI assistants they prompted. We need independent scrutiny.</p>
     <p>We&rsquo;re looking for reproducible failures, and clear explanations of what they invalidate.</p>
   </div>
   <div>
     <h2>Pick an attack. Make it reproducible.</h2>
     <p>Choose one of eight break conditions, run your submission through the local scorer, and publish the result.</p>
+    <p>Think you found a break the scorer rejects? Report it anyway. The scorer is also under test.</p>
     <p><a class="link" href="#board">Explore the eight break conditions &rarr;</a></p>
   </div>
 </section>
@@ -145,7 +146,7 @@ node challenge/check-break.mjs your-submission.json</pre>
       <ol>
         <li>Read the <a href="https://github.com/dancinglumberjack/pcmc/blob/main/RED-TEAM-BRIEF.md">attack brief</a> and the submission formats in <a href="https://github.com/dancinglumberjack/pcmc/blob/main/docs/V0.2-DESIGN.md">specification &sect;6</a>.</li>
         <li>Build a submission file and score it locally.</li>
-        <li>Open a <a href="https://github.com/dancinglumberjack/pcmc/issues/new/choose">public issue</a> with the &ldquo;Break report&rdquo; template. Attach the submission JSON and the full scorer output.</li>
+        <li>Open a <a href="https://github.com/dancinglumberjack/pcmc/issues/new/choose">public issue</a> with the &ldquo;Break report&rdquo; template. Attach the submission JSON and the full scorer output. If the scorer rejects something you believe is a break, report it anyway.</li>
       </ol>
     </div>
     <div>
