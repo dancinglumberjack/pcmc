@@ -50,9 +50,11 @@ We are asking you to:
 2. **Triage against our actual code** (`docs/TRIAGE-2026-12-06.md`): 16 findings F01–F16.
    Reproduced with zero keys: F01 rollback to an earlier anchor, F02 prefix acceptance, F07 empty
    log, F13 base64 malleability, F16 false attribution of a shared witness. Reproduced with a key:
-   F04, F05, F06, F14, F15. Not applicable: F08, F09. Not reproduced (code already defended): F10,
-   F11, F12. Spec-wording only: F03. No finding flipped a pre-registered win on the committed v0.1
-   challenge target — by accident of where the REVOKE sat, not by design.
+   F04, F05, F06, F14, F15. Reproduced as replication/API hazards (zero-key not applicable): F08, F09.
+   Not reproduced (the code refused the probes as first run; spec §0.1 notes one later probe that it
+   did not refuse): F10, F11, F12. Spec-wording only: F03. By the triage's summary, no finding flipped a pre-registered win on the committed v0.1
+   challenge target — by accident of where the REVOKE sat, not by design (spec §0.6, E10, says what this
+   repository can and cannot confirm of that statement).
 3. **A v0.2 design draft**, then an **adversarial three-lens design review** before implementation
    (protocol/cryptography; authorization semantics; cross-language replication and harness): 19
    blocking items D1–D19, e.g. the first draft's forward-security claim was false (the epoch
@@ -232,7 +234,7 @@ From the runs of 2026-12-06 on the staged v0.2 tree (every number below was re-r
 
 - `test/smoke.mjs`: 64 checks, all PASS.
 - `test/adversarial.mjs`: 186/186.
-- `test/regressions.mjs`: 396 checks PASS across 38 executable ids; 3 ids marked N/A with reasons (R11, R21, R22).
+- `test/regressions.mjs`: 396 checks PASS across 35 ids with executable checks; 3 further ids are N/A with reasons (R11, R21, R22); 38 ids in all.
 - `test/fuzz.mjs`: 1500 iterations at seed 20261206 (`node test/fuzz.mjs 20261206 1500`): 93/93 checks — 926 effective
   structural mutations, 525 seal mutations, 80 signed-request mutations, 38 random honest flows each paired with a
   forged-sibling-anchor positive control, 605 detector runs; 0 accepted mutations, 0 verifier exceptions, and every

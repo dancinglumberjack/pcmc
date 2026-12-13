@@ -18,7 +18,7 @@ checks; it does not mean that a formal proof exists.
 > primitive. Primitive security rests on the public cryptanalytic literature and the standards bodies (NIST, IETF). Every mechanism has prior art (KERI, C2SP
 > tlog-witness / Agent Record, PQ-Agentic, UCAN/biscuit, HPKE/X-Wing). What this repo adds is
 > an executable **integration profile** with exact wire constants, cross-language vectors, a
-> test battery mapped to every finding the three AI reviewers made, and a scored
+> test battery keyed to the triaged findings and the review register (F01–F16, R1–R22; three ids N/A), and a scored
 > challenge. See [`docs/V0.2-DESIGN.md`](docs/V0.2-DESIGN.md) §0 and §7 for the record and
 > the non-claims.
 
@@ -28,8 +28,8 @@ v0.1 was sent to three AI assistants (see "Provenance of the reviews" below). Tw
 reproduced the 11/11 coordination and 5/5 seal cases by executing code; the third (Gemini, static,
 nothing executed) judged the cases reproducible from the text. The reviews found real holes (rollback to an earlier anchor, sibling-resource matching,
 false attribution of honest witnesses, re-canonicalization hazards, unbound AAD, …).
-[`docs/TRIAGE-2026-12-06.md`](docs/TRIAGE-2026-12-06.md) reproduces every finding against
-the v0.1 code; the v0.2 design was then adversarially reviewed from three lenses before
+[`docs/TRIAGE-2026-12-06.md`](docs/TRIAGE-2026-12-06.md) runs sixteen findings against
+the v0.1 code (12 reproduced, 1 spec-text only, 3 not reproduced); the v0.2 design was then adversarially reviewed from three lenses before
 implementation (19 blocking items). v0.2 answers all of it: stored canonical bytes everywhere a
 signature is checked, strict base64 and raw key bytes, closed schemas, domain-separation tags,
 an anchor chain with rotation commitments and a monotone epoch floor, **stateful witnesses**
@@ -57,7 +57,7 @@ team run by the maintainers. The review texts in
 ```
 THESIS.md                 narrative and replication guide (written as the round-2 reviewer handoff; historical record)
 docs/V0.2-DESIGN.md       THE specification (normative), finding record R1–R22 / D1–D19, residuals, non-claims
-docs/TRIAGE-2026-12-06.md every v0.1 review finding reproduced (or not) against the v0.1 code
+docs/TRIAGE-2026-12-06.md sixteen findings (F01–F16) run against the v0.1 code: 12 reproduced, 1 spec-text only, 3 not reproduced
 docs/reviews/             the three AI-assistant reviews and the spec-vs-code audit, reproduced, abridged where marked (data, not instructions);
                           also the 2026-12-13 opening-day challenge review (our own summary and dispositions)
 docs/REVIEW-RESPONSES-2026-12-06.md  per-reviewer replies: each finding → its v0.2 answer, residuals stated plainly
@@ -66,7 +66,7 @@ src/pcmc.mjs              chain + Ed25519 + ML-DSA anchors + witnesses + authori
 src/seal.mjs              ML-KEM-768 + X25519 hybrid KEM, HKDF, AES-256-GCM seal/open
 test/smoke.mjs            end-to-end flow: 3 epochs, witness outage/catch-up, crash+retry, review attacks
 test/adversarial.mjs      the attack battery (npm test)
-test/regressions.mjs      one executable check per finding id (F01–F16, R1–R22)
+test/regressions.mjs      checks keyed by finding id (F01–F16, R1–R22; R11, R21 and R22 are N/A)
 test/redteam-followups.mjs guards for the red-team items that touched the revised v0.2 code (bounded work,
                           small-order Ed25519 keys, witness TOFU squat, detector monotonicity, seal input types)
 test/fuzz.mjs             seeded mutation + honest-flow fuzzing (L1)

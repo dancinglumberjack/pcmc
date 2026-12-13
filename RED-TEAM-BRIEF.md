@@ -158,6 +158,9 @@ Spec remarks: <list>
 
 ## 9. Our side of the bargain
 
-Every report is saved verbatim in `docs/reviews/`, reproduced against the code before anything changes, and
-answered finding by finding. A break is fixed and disclosed, and the record stays. Nothing we publish will claim
+Every report sent to us as §8 describes is saved verbatim in `docs/reviews/`, reproduced against the code before
+anything changes, and answered finding by finding. Reviews the maintainers ran themselves are kept there too;
+each Markdown file there says at its top what it is (the reviewer's text, an abridged copy, our own summary, or a
+note on an in-house audit whose structured output sits beside it as JSON).
+A break is fixed and disclosed, and the record stays. Nothing we publish will claim
 more than `docs/V0.2-DESIGN.md` §7 allows, and nothing will describe your result as proof of security.

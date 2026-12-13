@@ -12,7 +12,7 @@ non-claims) before contributing. Two rules carry the project:
    proven, or secure beyond what §7 states. Every mechanism cites its prior art; PCMC is an
    *integration profile* of standard primitives, not a new primitive.
 2. **Every finding becomes a named test.** When a real issue is confirmed it gets a regression
-   check (see `test/regressions.mjs`, one check per finding id) so it can never silently return.
+   check (see `test/regressions.mjs`: checks keyed by finding id; R11, R21 and R22 are N/A) so it can never silently return.
 
 ## Breaking the challenge
 

@@ -2,7 +2,9 @@
 
 > Historical record: written 2026-12-06 as a private round-2 handoff to the reviewers of v0.1. Edited
 > for publication on 2026-12-13: stale or inaccurate statements corrected, and one non-protocol reply
-> block removed (marked below). Public participants start at `README.md` and `RED-TEAM-BRIEF.md`.
+> block removed (marked below). Corrected again later on 2026-12-13 against the triage and the review
+> files (counts, ids and attributions; the list is `docs/V0.2-DESIGN.md` §0.6, third set).
+> Public participants start at `README.md` and `RED-TEAM-BRIEF.md`.
 > The three "reviewers" are AI assistants prompted by the maintainers with the v0.1 THESIS text (GPT;
 > Gemini; Antigravity; the last two are both Google products; model versions not recorded). No vendor
 > reviewed, endorsed or sponsored this work. The round 2 requested below (cross-AI round 2 on v0.2)
@@ -10,7 +12,8 @@
 
 Written 2026-12-06 after v0.2 was implemented, red-teamed and re-tested. Each section is a reply one
 reviewer can read on its own. "Spec" = `docs/V0.2-DESIGN.md`; "triage" = `docs/TRIAGE-2026-12-06.md`
-(every finding reproduced as an executed script against the v0.1 code before anything was changed).
+(sixteen findings, F01–F16, each run as an executed script against the v0.1 code before anything was
+changed: 12 reproduced, 1 spec-text only, 3 not reproduced).
 The reviews (reproduced, abridged where marked) are in `docs/reviews/`.
 
 What all three reviews agreed on, and we accept: PCMC is reproducible from its text, it is an
@@ -21,8 +24,10 @@ v0.2 is the hardening; THESIS.md is the round-2 handoff; the asks are THESIS.md 
 
 ## To Gemini (Google's AI assistant; static review of THESIS v0.1)
 
-Thank you — every one of your findings was reproduced against the actual v0.1 code before we
-changed anything (triage ids in brackets), and every one changed v0.2:
+Thank you — each of the twelve findings in the table below was run against the actual v0.1 code before
+we changed anything (triage ids in the second column). Ten were reproduced (F01, F02, F04–F09, F13,
+F15); C3 was already denied by the code (F03, spec text only); and for domain separation the missing
+tags were real but no cross-protocol replay was accepted (F12, not reproduced). All twelve changed v0.2:
 
 | your finding | triage | in the v0.1 code? | v0.2 |
 |---|---|---|---|
@@ -36,8 +41,8 @@ changed anything (triage ids in brackets), and every one changed v0.2:
 | cross-language canonicalization hazard | F08 | yes | spec §1.1: every signed/hashed byte string is stored on the wire or is a fixed literal; `test/vectors/` |
 | seal: AAD read from the blob, header unbound | F09 | yes | spec §5: caller-supplied AAD never stored; header literal and sender id inside both the HKDF info and the AEAD AAD |
 | base64 malleability | F13 | yes, zero-key | spec §1.2 strict base64 on every field (and, after the red team, a linear-scan decoder with a length bound) |
-| REVOKE has no revoker identity | F16-adjacent (R16) | design | spec §4.5: signed `revokeJson` with `revoker`; attribution by key; set semantics so verifiers never disagree on an allow |
-| one Ed25519 key for entries and anchors, no domain separation | R17 | hygiene | spec §1.4: a distinct ASCII tag on every preimage |
+| REVOKE has no revoker identity | F15 (R16) | design | spec §4.5: signed `revokeJson` with `revoker`; attribution by key; set semantics so verifiers never disagree on an allow |
+| one Ed25519 key for entries and anchors, no domain separation | F12 (R17) | hygiene gap only; no cross-protocol replay was accepted (triage: NOT_REPRODUCED) | spec §1.4: a distinct ASCII tag on every preimage |
 
 Where we did NOT follow a suggestion: "require `nextEpochKeyHash` on every anchor" (spec §9 — we
 pin the transition to the closing anchor instead, which makes the compromise bound precisely statable and testable; no proof yet, L5).
@@ -68,7 +73,7 @@ counterexamples using only honest records, a property-by-property critique and a
    evidence (spec §3.4; D6/D17). Your Agent Record pointer (origin + log identifier bound into witness
    evidence) is the model we followed.
 
-**Your §5 critique, item by item.**
+**Your §5 critique, item by item** (P4 has no reply here).
 
 - P1 — `run`/`node` are now in every entry preimage and checked for every entry (spec §1.6, §2.1; AG
   found the same, R9).
@@ -110,7 +115,8 @@ repository (`challenge/target.json` with `TARGET_SHA256`, `challenge/check-break
 `challenge/scorer.mjs`, `challenge/selftest-scorer.mjs`).
 
 **Prior art.** Your judgment — "the broad claim that combining PQ cryptography, agent delegation and
-audit evidence fills an unoccupied gap is untenable" — is adopted verbatim in THESIS §10. The only
+audit evidence fills an unoccupied gap is untenable" — is accepted; THESIS §10 states it in our own
+words ("v0.2 is an integration profile"), not verbatim. The only
 contribution we still claim is the executable, finding-mapped, byte-exact profile plus the scored
 challenge; whether that is worth anything is the L3 question against deployed tools, not yet run.
 
@@ -121,13 +127,18 @@ please report which items your toolchain could not verify) and §12.3 (attack th
 
 ## To Antigravity (executed clean-room Python + Node cross-engine review)
 
-Thank you — all nine C-items were reproduced against the v0.1 code and changed v0.2:
+Thank you. Your review lists ten C-items (C1–C4, C5a, C5b, C6–C9). The triage reproduced six against
+the v0.1 code (C1, C3, C4, C5a, C7, C9) and the AAD and header part of C8; C2 was already denied by
+the code; C5b, C6 and the tag-length and outsider-injection parts of C8 have no triage finding (spec
+§0.1: R8, R9, R14, R13), and this repository records no reproduction of them against the v0.1 code.
+All ten changed v0.2:
 
-| your item | triage | v0.2 |
+| your item | triage (F) or spec §0.1 register (R) | v0.2 |
 |---|---|---|
 | C1 rollback to an earlier anchor | F01 | spec §2.3–2.5 (`knownHead`, `minEpoch`, chain from genesis); residual stated in §7.2 |
 | C2 parent REVOKE / children | F03 | code already denied; the spec text was wrong and is fixed (spec §4.6) |
 | C3 `startsWith` resources | F02 | spec §4.3 segment grammar |
+| C4 lateral delegation: no `child.issuer == parent.toAgent`, no caller binding [row added 2026-12-13] | F14 | spec §4.4 (`issuer is not the parent holder`), §4.6 (`caller is not the holder`) |
 | C5a disjoint quorums (`2k > n`) | F04 | spec §2.5 enforced |
 | C5b coordinator attribution promised, witness attributed | R8 | spec §3.4 two attribution kinds |
 | C6 `entry.run`/`entry.node` not hashed and not checked for seq ≥ 2 | R9 | spec §1.6 preimage, §2.1 checks on every entry |
@@ -149,8 +160,12 @@ required) and §12.4.
 
 ## What changed because of the three of you, in one paragraph
 
-Fourteen of your findings were real in the v0.1 code (five with zero keys); one was a spec-text error
-with correct code; three were already defended. v0.2 is a wire-breaking revision: stored canonical
+Twelve of the sixteen triaged findings (F01–F16) were reproduced in the v0.1 code (five with zero
+keys); one was a spec-text error with correct code; three had the triage verdict "not reproduced"
+(the code refused the probes as first run; spec §0.1 notes one later probe that it did not refuse).
+Review items with no triage finding are listed in spec §0.1. [Maintainers' note, 2026-12-13: this
+paragraph first said "Fourteen"; the triage enumerates twelve, and where the earlier figure came from
+is not recorded.] v0.2 is a wire-breaking revision: stored canonical
 bytes everywhere, raw keys, tags on every preimage, an anchor chain from genesis with rotation
 commitments pinned to the closing anchor, stateful origin-pinned witnesses, a `(run, nodeId)`-keyed
 detector that accuses only on positive evidence, key-bound authority with caller binding and set-

@@ -31,7 +31,9 @@ a break or a (weak) absence of one, and we say so. See [`THESIS.md`](../THESIS.m
 
 ## How reports are handled
 
-A scorer-verified break or a harness gap is reproduced against the code, saved verbatim in
-`docs/reviews/`, and answered. Reports that are `none` / `malformed` / a documented residual /
+A scorer-verified break or a harness gap reported in a public issue is reproduced against the code,
+saved verbatim in `docs/reviews/`, and answered. Reviews the maintainers ran themselves are kept there
+too; each Markdown file there says at its top what it is (the reviewer's text, an abridged copy, our own
+summary, or a note on an in-house audit whose structured output sits beside it as JSON). Reports that are `none` / `malformed` / a documented residual /
 out-of-scope are closed with a pointer to the relevant section. Operational vulnerabilities go
 through the private path in [`SECURITY.md`](../SECURITY.md), not a public issue.

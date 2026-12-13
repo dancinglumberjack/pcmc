@@ -21,7 +21,7 @@ until the rung that tests it has been climbed.
 
 | Rung | What it removes | Mechanism | Status |
 |---|---|---|---|
-| **L0** | nothing — we chose protocol, attacks, and bar | hand-written cases (`test/smoke.mjs`, `test/adversarial.mjs`, `test/regressions.mjs`, `test/seal-test.mjs`) | ✅ v0.1 11/11 + 5/5; ✅ v0.2 re-done against every reviewer finding (numbers in THESIS.md §6) — proves intent only |
+| **L0** | nothing — we chose protocol, attacks, and bar | hand-written cases (`test/smoke.mjs`, `test/adversarial.mjs`, `test/regressions.mjs`, `test/seal-test.mjs`) | ✅ v0.1 11/11 + 5/5; ✅ v0.2 re-done against the finding ids F01–F16 and R1–R22 (three N/A) (numbers in THESIS.md §6) — proves intent only |
 | **L1** | we chose the *inputs* | seeded mutation + honest-flow fuzz (`test/fuzz.mjs`): random logs, mutations, cap-graphs, witness outages/restarts; invariants always hold / violations always caught | ✅ v0.2 (iterations and seed in THESIS.md §6); more seeds and longer runs welcome |
 | **L2** | we chose the *attacks* | model-check the epoch / witness state machines (TLA+ / Alloy): let the machine search for an accepted-but-illegal trace we didn't imagine | ⏳ |
 | **L3** | we're grading only ourselves | **differential** test against existing tools (sigstore/Rekor; biscuit/macaroon tokens; SPIFFE/SPIRE; a naive hybrid). Report what they miss that we catch — and, honestly, what they already catch | ◐ `test/differential.mjs` computes PCMC vs baseline *designs* re-implemented in-file (PCMC row computed, never asserted); NOT yet vs deployed tools — still decides novelty |
