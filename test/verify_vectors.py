@@ -858,7 +858,13 @@ def py_open(env, aad, expected_sender, ssm_lookup, x_priv_raw, x_pub_raw, mlkem_
     """Spec 5.2 with the reference's refusal strings. ssm_lookup(ct_b64) -> ssM bytes or None (needs ML-KEM)."""
     if not isinstance(aad, (str, bytes)):
         raise TypeError('aad (string or bytes) is required; pass "" explicitly for none')
-    aad_b = utf8(aad) if isinstance(aad, str) else aad
+    if isinstance(aad, str):
+        try:
+            aad_b = aad.encode("utf-8")
+        except UnicodeEncodeError:
+            raise TypeError("aad must be well-formed Unicode (no lone surrogates)")
+    else:
+        aad_b = aad
     signed = isinstance(env, dict) and "senderId" in env
     if not exact_keys(env, ENV_KEYS + (SIGNED_KEYS if signed else [])):
         raise ValueError("malformed envelope")
@@ -1188,6 +1194,16 @@ def main(vdir):
                 skip(name, f"{e} (the ciphertext is not one whose ssM the vector publishes)")
             except Exception as e:
                 check(name, re.search(n["errorRegex"], str(e)) is not None, f"raised {str(e)!r}, expected /{n['errorRegex']}/")
+        # In-code negatives (2026-12-13 erratum): a JSON vector cannot carry a lone surrogate (strict_parse refuses
+        # it), so the string is built here. Spec 5.2: refused with the reference's TypeError and message.
+        d0 = S["decryptOnly"][0]
+        for label, bad in (("high", "a\ud800b"), ("low", "\udc00")):
+            name = f"seal in-code negative lone-{label}-surrogate aad"
+            try:
+                py_open(d0["envelope"], bad, d0["expectedSender"], ssm_by_ct.get, x_priv, x_pub, mlkem_pub)
+                check(name, False, "returned plaintext")
+            except Exception as e:
+                check(name, type(e) is TypeError and str(e) == "aad must be well-formed Unicode (no lone surrogates)", f"{type(e).__name__}: {e}")
 
     def sec_digests():
         rows = re.findall(r"^\| `([^`]+)` \| `([0-9a-f]{64})` \| (\d+) \|$", text("VECTORS.md"), flags=re.M)

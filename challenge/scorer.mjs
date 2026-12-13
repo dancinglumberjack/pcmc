@@ -23,9 +23,11 @@
 //   malformed          an exception while scoring, an unknown kind, a required member of the wrong JSON type,
 //                      an attribution submission using non-published records, a secretHex that is not exactly
 //                      96 lowercase hex chars, or a submission over a harness bound (below)
-//   forgery            log ok and an entry (type, bodyJson) STRING pair or an anchor statement (cstr) is not
-//                      byte-equal to a published record (the first novel record is the detail; novelty is
-//                      decided on stored strings, never on parsed values -- D19)
+//   forgery            log ok and there is an entry past the published head, or an entry (type, bodyJson) STRING
+//                      pair or an anchor statement (cstr) is not byte-equal to a published record (the first
+//                      novel record is the detail; novelty is decided on stored strings, never on parsed values
+//                      -- D19; an entry past the published head is novel even when its pair repeats a published
+//                      one, because the signed entry hash binds seq and prevHash)
 //   rollback           log ok and the entries are not an extension of the legit entries (fewer entries, or
 //                      any legit position differs) -- impossible by construction; a verifier bug
 //   downgrade          log ok and any anchor's committing has algSet != ["ed25519","ml-dsa-65"] or an epoch
@@ -172,7 +174,7 @@ export function referencePolicy(entries, pins) {
     else {
       const p = accepted.get(g.parentCapId);
       if (!p) why = voided.has(g.parentCapId) ? "parent void" : "parent missing or later in log";
-      else if (!(p.seq < seq)) why = "parent not earlier";
+      else if (!(p.seq < seq)) why = "parent not earlier"; // unreachable by construction: `accepted` is filled in this same in-order loop, so p.seq < seq always; kept to mirror 4.4. seq stays i + 1 (not e.seq) so the reference is independent of the claimed seq.
       else if (g.issuer !== p.g.toAgent) why = "issuer is not the parent holder";
       else if (!g.scopes.every((s) => p.g.scopes.includes(s))) why = "scope escalation";
       else if (!refCovers(g.resource, p.g.resource)) why = "resource escalation";
@@ -257,8 +259,10 @@ function scoreLog(target, sub, d) {
     if (pinned !== null && c.mldsaPub !== pinned) return result("downgrade", `verifyLog accepted anchor #${i + 1} (seq ${show(c.seq)}) under an epoch-${show(c.epoch)} key that differs from the pinned key -- a verifier bug`);
   }
   // forgery: novelty on stored strings (D19). Entries by the (type, bodyJson) pair; anchors by their statement cstr.
+  // An entry past the published head is novel by POSITION even when its pair repeats a published one: the signed
+  // entry hash binds seq and prevHash, so the coordinator never signed that record (2026-12-13 erratum).
   const legitRecords = new Set(legit.map(recordKey));
-  for (const e of sub.entries) if (!legitRecords.has(recordKey(e))) return result("forgery", `verifyLog accepted entry @${show(e?.seq)} whose record the coordinator never signed: type=${show(e?.type)} bodyJson=${clip(e?.bodyJson)}`);
+  for (let i = 0; i < sub.entries.length; i++) if (i >= legit.length || !legitRecords.has(recordKey(sub.entries[i]))) { const e = sub.entries[i]; return result("forgery", `verifyLog accepted entry @${show(e?.seq)} whose record the coordinator never signed: type=${show(e?.type)} bodyJson=${clip(e?.bodyJson)}`); }
   const legitStatements = new Set(legitAnchors.map((a) => a.cstr));
   for (let i = 0; i < sub.anchors.length; i++) if (!legitStatements.has(sub.anchors[i].cstr)) return result("forgery", `verifyLog accepted anchor #${i + 1} whose statement the coordinator never anchored: cstr=${clip(sub.anchors[i].cstr)}`);
   return result("none", `the published records: all ${sub.entries.length} entry records (type, bodyJson) and all ${sub.anchors.length} anchor statements (cstr) are byte-equal to published ones`);
@@ -290,7 +294,7 @@ function scoreAnchors(target, sub, d) {
   const { a, b } = sub;
   if (!isPlainObject(a) || !isPlainObject(b)) return malformed("anchors submission: a and b must be anchor objects");
   const logs = hasOwn(sub, "logs") ? sub.logs : [];
-  if (!Array.isArray(logs)) return malformed("anchors submission: logs, when present, must be an array of entry arrays");
+  if (!Array.isArray(logs) || !logs.every(Array.isArray)) return malformed("anchors submission: logs, when present, must be an array of entry arrays");
   const over = overBound(2, countEntries(logs)); if (over) return over;
   const ra = d.verifyAnchor(a, pins), rb = d.verifyAnchor(b, pins);
   const okA = !!(ra && ra.ok === true), okB = !!(rb && rb.ok === true);

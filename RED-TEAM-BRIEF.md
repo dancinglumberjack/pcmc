@@ -70,7 +70,8 @@ Five submission kinds (`docs/V0.2-DESIGN.md` §6.2 is normative):
 
 A verifier refusal is `none`. Equality with a published record is decided on the stored signed statement: for an
 entry the `(type, bodyJson)` string pair, for an anchor its `cstr`; witness signatures are not part of an
-anchor's identity, so re-ordering or dropping them is not a forgery.
+anchor's identity, so re-ordering or dropping them is not a forgery. An entry past the published head is novel
+even when its pair repeats a published one (`docs/V0.2-DESIGN.md` §0.6, erratum of 2026-12-13).
 
 **Which outcomes are live with zero keys:** `forgery`, `equivocation`, `false-attribution`, `seal-recovery`.
 The other four security outcomes (`rollback`, `downgrade`, `escalation`, `revocation`) should be impossible

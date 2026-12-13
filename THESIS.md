@@ -245,9 +245,11 @@ From the runs of 2026-12-06 on the staged v0.2 tree (every number below was re-r
   base64 probes, 21 detector cases, 37 authz tuples + 20 signed requests, 38 seal items); the generator is
   byte-deterministic (two runs identical) and reports 0 known divergences between spec and reference.
   `test/verify_vectors.py` (independent Python 3.12 + `cryptography` re-implementation, shares no code with `src/`):
-  503 PASS, 0 FAIL, 47 SKIP — every SKIP is an ML-DSA-65 / ML-KEM-768 / detector item that needs a FIPS 203/204
+  505 PASS, 0 FAIL, 47 SKIP (503 PASS at the tag; two in-code checks were added by the 2026-12-13 errata,
+  `docs/V0.2-DESIGN.md` §0.6) — every SKIP is an ML-DSA-65 / ML-KEM-768 / detector item that needs a FIPS 203/204
   library, each printed with its reason.
-- `challenge/selftest-scorer.mjs`: 229 checks PASS — positive and negative controls for all 11 outcomes, the reference
+- `challenge/selftest-scorer.mjs`: 264 checks PASS (229 at the tag; 35 controls were added by the 2026-12-13
+  errata, re-run on 2026-12-13) — positive and negative controls for all 11 outcomes, the reference
   policy vs `makeAuthorizer` on 25,760 tuples (0 mismatches), the CLI exit-code contract (spawned), harness bounds,
   and a structural census showing no secret material in `target.json`.
 - In-house, AI-agent red team against the implementation (run against the v0.2 first draft, before the follow-up fixes): 10 lenses, 89 agents, 49 findings — 28 confirmed, 21 contested on adversarial re-run; every one re-executed against the shipped v0.2 and closed (fixed / superseded / accepted by design) or recorded as a residual: `docs/V0.2-DESIGN.md` §0.3.

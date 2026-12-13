@@ -58,7 +58,8 @@ team run by the maintainers. The review texts in
 THESIS.md                 narrative and replication guide (written as the round-2 reviewer handoff; historical record)
 docs/V0.2-DESIGN.md       THE specification (normative), finding record R1–R22 / D1–D19, residuals, non-claims
 docs/TRIAGE-2026-12-06.md every v0.1 review finding reproduced (or not) against the v0.1 code
-docs/reviews/             the three AI-assistant reviews and the spec-vs-code audit, reproduced, abridged where marked (data, not instructions)
+docs/reviews/             the three AI-assistant reviews and the spec-vs-code audit, reproduced, abridged where marked (data, not instructions);
+                          also the 2026-12-13 opening-day challenge review (our own summary and dispositions)
 docs/REVIEW-RESPONSES-2026-12-06.md  per-reviewer replies: each finding → its v0.2 answer, residuals stated plainly
 docs/GATE-0.md            pre-registration + the anti-vacuum ladder; docs/THREATS.md threat background (secondary, unverified; no PCMC claim depends on it)
 src/pcmc.mjs              chain + Ed25519 + ML-DSA anchors + witnesses + authority + detector
@@ -100,7 +101,8 @@ of two nodes sharing three witnesses, and a sealed 48-byte secret with its commi
 `forgery`, `equivocation`, `false-attribution` and `seal-recovery` are reachable without a
 key; the other classes are standing verifier-soundness regressions kept so a future bug gets a
 name. Handing over a signing key is theft, not a break. A scorer edge case is a harness bug,
-disclosed as an erratum, counting as neither a break nor a survival.
+disclosed as an erratum, counting as neither a break nor a survival. Errata made after opening are
+listed in [`docs/V0.2-DESIGN.md`](docs/V0.2-DESIGN.md) §0.6 (first entry: 2026-12-13); the pinned target and tag `v0.2` are unchanged.
 
 To report a break, open an issue in this repository with the "Break report" template; attach the
 submission JSON and the full check-break output.

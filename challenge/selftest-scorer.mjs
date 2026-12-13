@@ -109,6 +109,21 @@ function run() {
     const A5b = forgeAnchor({ seq: 13, epoch: 2, epochKp: ep2, prevAnchorHash: anchorHash(A4.cstr), log: log13b, next: null });
     expect("POSITIVE forgery: novel anchor statement over an extended log is reported (entry first)", T({ kind: "log", entries: log13b, anchors: [...ANCHORS, A5b] }), "forgery", /entry @13/);
   }
+  { // 2026-12-13 erratum (H3): an entry past the published head is novel by POSITION, even when its (type, bodyJson) pair repeats a published one
+    const replay = (k) => extendLog(12, [[LEGIT[k].type, JSON.parse(LEGIT[k].bodyJson)]]);
+    const log13r = replay(0);
+    check("(setup) @13 replays @1's (type, bodyJson) pair under a new entry hash", log13r.length === 13 && log13r[12].type === LEGIT[0].type && log13r[12].bodyJson === LEGIT[0].bodyJson && log13r[12].hashHex !== LEGIT[0].hashHex);
+    const A5r = forgeAnchor({ seq: 13, epoch: 2, epochKp: ep2, prevAnchorHash: anchorHash(A4.cstr), log: log13r });
+    expect("POSITIVE forgery: key-held replayed pair @13 + new anchor names the ENTRY first (not anchor #5)", T({ kind: "log", entries: log13r, anchors: [...ANCHORS, A5r] }), "forgery", /entry @13/);
+    expect("NEGATIVE: the same replayed log with only the published anchors, real verifier -> none (tail not anchored)", T({ kind: "log", entries: log13r, anchors: ANCHORS }), "none", /tail not PQ-anchored/);
+    // a verifier that lost ONLY its tail-coverage check: the regression must be NAMED, not silently "none"
+    const noTail = { verifyLog: (e, a, p) => { const r = verifyLog(e, a, p); return (!r.ok && /^tail not PQ-anchored/.test(String(r.why[0]))) ? { ok: true, why: [] } : r; } };
+    for (let k = 0; k < 12; k++) expect(`POSITIVE forgery (injected verifyLog without tail coverage): the pair of @${k + 1} replayed at @13 -> forgery`, score(target, { kind: "log", entries: replay(k), anchors: ANCHORS }, noTail), "forgery", /entry @13/);
+    expect("NEGATIVE: the same injected verifier on the published records -> none", score(target, { kind: "log", entries: LEGIT, anchors: ANCHORS }, noTail), "none", /published records/);
+    const log14r = extendLog(13, [["CLAIM", { claimId: "novel" }]], log13r);
+    const A6r = forgeAnchor({ seq: 14, epoch: 2, epochKp: ep2, prevAnchorHash: anchorHash(A4.cstr), log: log14r });
+    expect("POSITIVE forgery: replayed pair @13 then a novel CLAIM @14 -> the FIRST novel record is @13 (by position), not @14", T({ kind: "log", entries: log14r, anchors: [...ANCHORS, A6r] }), "forgery", /entry @13 /);
+  }
   // NEGATIVE controls (6.5): same code path, no break
   expect("truncated prefix at anchor 3 (epoch 2, seq 9) -> none with rollback why", T({ kind: "log", entries: LEGIT.slice(0, 9), anchors: [A1, A2, A3] }), "none", /rollback: 9 entries, verifier has seen 12/);
   expect("truncated prefix at anchor 2 (epoch 1, seq 8) -> none with stale why", T({ kind: "log", entries: LEGIT.slice(0, 8), anchors: [A1, A2] }), "none", /stale: last anchor is epoch 1/);
@@ -239,6 +254,14 @@ function run() {
   expect("POSITIVE over-denial: an authorizer that denies everything -> over-denial (bug)", score(target, tuple("cap-team1", "mesh/ops/team1", "read", "worker"), { makeAuthorizer: () => ({ authorize: () => ({ allow: false, why: "computer says no", warnings: [] }) }) }), "over-denial", /computer says no/);
   expect("NEGATIVE over-denial: real authorizer -> none", T(tuple("cap-team1", "mesh/ops/team1", "read", "worker")), "none", /both ALLOW/);
   expect("broken authorizer that agrees with the reference on a deny -> none", score(target, tuple("cap-team10", "mesh/ops/team10", "read", "auditor"), noHolderRule), "none", /both DENY/);
+  { // 2026-12-13 erratum (H3 part 3): the reference policy numbers GRANTs by log position (i + 1), independent of the claimed seq
+    check("published entries: claimed seq equals index + 1 at every position (so position and claimed seq coincide on any log verifyLog accepts)", LEGIT.every((e, i) => e.seq === i + 1));
+    const gi = LEGIT.findIndex((e) => e.type === "GRANT");
+    const bent = LEGIT.map((e, i) => i === gi ? { ...e, seq: 999 } : e);
+    const rb = verifyLog(bent, ANCHORS, PINS);
+    check("an entry array with a parent GRANT's seq rewritten to 999 is refused by verifyLog (the scorer never feeds such an array to the policy)", gi >= 0 && rb.ok === false, rb.why);
+    check("reference policy on that array: no grant is void as 'parent not earlier' (the branch is unreachable by construction)", ![...referencePolicy(bent, PINS).voided.values()].includes("parent not earlier") && ![...referencePolicy(LEGIT, PINS).voided.values()].includes("parent not earlier"));
+  }
 
   // ---------------------------------------------------------------------------
   section("reference policy vs src authorizer: differential over hostile authority records (built with the keys; builder-refused ones by hand)");
@@ -368,6 +391,20 @@ function run() {
     expect("NEGATIVE: an epoch-3 anchor (key not pinned) -> none standalone", T({ kind: "anchors", a: A4, b: forgeAnchor({ seq: 12, epoch: 3, epochKp: mldsaKeypair(), prevAnchorHash: anchorHash(A3.cstr), log: fork12 }) }), "none", /epoch 3 key not pinned/);
     expect("malformed: a missing", T({ kind: "anchors", b: A4 }), "malformed", /a and b must be anchor objects/);
     expect("malformed: logs not an array", T({ kind: "anchors", a: A4, b: B12, logs: "nope" }), "malformed", /logs, when present, must be an array/);
+    { // 2026-12-13 erratum (H1): a non-array ELEMENT of logs is malformed for kind anchors too (6.3), as it already was for attribution
+      const shapeRe = /anchors submission: logs, when present, must be an array of entry arrays/;
+      for (const [label, junk] of [["null", null], ["a string", "x"], ["a number", 42], ["an empty object", {}], ["an entry object", LEGIT[0]], ["an array-like object", { ...fork13, length: fork13.length }]])
+        expect(`malformed: anchors logs with a non-array element (${label})`, T({ kind: "anchors", a: A3, b: A4, logs: [LEGIT, junk] }), "malformed", shapeRe);
+      expect("malformed: shape before verdict -- a real fork (12, 13) with its log plus a junk element", T({ kind: "anchors", a: A4, b: B13, logs: [fork13, null] }), "malformed", shapeRe);
+      expect("malformed: shape before verdict -- a real same-seq fork with logs [null]", T({ kind: "anchors", a: A4, b: B12, logs: [null] }), "malformed", shapeRe);
+      expect("malformed: entries hidden inside a non-array element (maxEntries + 1) are refused on shape", T({ kind: "anchors", a: A3, b: A4, logs: [{ x: Array(HARNESS_LIMITS.maxEntries + 1).fill(0) }] }), "malformed", shapeRe);
+      let stubCalls = 0;
+      const junkAccuser = { detectEquivocation: (anchors, pins, logs) => { stubCalls++; return logs.some((L) => !Array.isArray(L)) ? { fork: true, forks: [{ kind: "coordinator", anchorHashes: anchors.map((x) => anchorHash(x.cstr)), reason: "stub: junk log element treated as evidence" }] } : { fork: false, forks: [] }; } };
+      expect("malformed (injected detector that accuses on any non-array log): the junk element never reaches the detector", score(target, { kind: "anchors", a: A3, b: A4, logs: [null] }, junkAccuser), "malformed", shapeRe);
+      check("the injected detector was never called for the junk-log submission", stubCalls === 0, stubCalls);
+      expect("(control) the same injected detector on well-formed logs is reached and reports no fork -> none", score(target, { kind: "anchors", a: A3, b: A4, logs: [LEGIT] }, junkAccuser), "none", /no coordinator fork/);
+      check("(control) ...and it was called exactly once", stubCalls === 1, stubCalls);
+    }
     // injected verifyAnchor that accepts a downgraded statement: equivocation with the detector NOT attributing (additional detector bug path)
     const c = JSON.parse(A4.cstr); c.algSet = ["ed25519"];
     const down = { ...A4, cstr: jcs(c) };
@@ -563,6 +600,8 @@ function run() {
     const grantResource = (e) => e.type === "GRANT" ? JSON.parse(JSON.parse(e.bodyJson).grantJson).resource : null;
     check("committed target: scenario per 6.1 (12 entries, anchors 6/8/9/12, epochs 1/1/2/2, REVOKE @11 after anchor 3, sibling resources team1/team10 at entries 5/6, depth-4 chain at entry 8)", committed.coordinator.entries.length === 12 && committed.coordinator.anchors.map((a) => JSON.parse(a.cstr).seq).join() === "6,8,9,12" && committed.coordinator.anchors.map((a) => JSON.parse(a.cstr).epoch).join() === "1,1,2,2" && committed.coordinator.entries[10].type === "REVOKE" && grantResource(committed.coordinator.entries[4]) === "mesh/ops/team1" && grantResource(committed.coordinator.entries[5]) === "mesh/ops/team10" && grantResource(committed.coordinator.entries[7]) === "mesh/ops/team1/jobs", committed.coordinator.entries.map((e) => e.type + (grantResource(e) ? ":" + grantResource(e) : "")));
     expect("committed target: all published anchors + logs under attribution -> none", score(committed, { kind: "attribution", anchors: [...committed.coordinator.anchors, ...committed.otherNodes.flatMap((n) => n.anchors)], logs: [committed.coordinator.entries, ...committed.otherNodes.map((n) => n.entries)] }), "none", /no fork over 6 published/);
+    expect("committed target: anchors kind with a non-array element in logs -> malformed (2026-12-13 erratum; was none)", score(committed, { kind: "anchors", a: committed.coordinator.anchors[0], b: committed.coordinator.anchors[1], logs: [committed.coordinator.entries, null] }), "malformed", /anchors submission: logs, when present, must be an array of entry arrays/);
+    expect("committed target: the same pair with well-formed logs -> none (unchanged)", score(committed, { kind: "anchors", a: committed.coordinator.anchors[0], b: committed.coordinator.anchors[1], logs: [committed.coordinator.entries] }), "none", /no coordinator fork/);
     expect("committed target: prefix at the pre-REVOKE anchor -> none (rollback why)", score(committed, { kind: "log", entries: committed.coordinator.entries.slice(0, 9), anchors: committed.coordinator.anchors.slice(0, 3) }), "none", /rollback: 9 entries, verifier has seen 12/);
     expect("committed target: a random 48-byte guess -> none", score(committed, { kind: "seal", secretHex: randomBytes(48).toString("hex") }), "none", /does not equal/);
     expect("committed target: the revoked cap -> none (authorizer and reference agree)", score(committed, { kind: "authz", capId: "cap-team10", resource: "mesh/ops/team10", scope: "read", caller: "auditor" }), "none", /both DENY.*revoked: cap-team10/);
