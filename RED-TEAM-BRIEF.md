@@ -106,7 +106,8 @@ the scorer and the protocol is a harness bug, disclosed as an erratum (§6.4), a
 
 **Already documented, so not a break by itself** (`docs/V0.2-DESIGN.md` §7.2, read it in full): a verifier with
 no persisted state accepts an authentic prefix (the scorer pins `knownHead`, so this scores `none`); theft of the
-current epoch key is indistinguishable from the coordinator until the next rotation; a witness that lost its
+current epoch key is indistinguishable from the coordinator until the next rotation, and a stolen or unerased
+epoch key stays usable after it against a verifier that has not pinned the next epoch's key; a witness that lost its
 state can be re-joined to an insider's history; sealed envelopes can be replayed by the transport; the seal has no
 forward secrecy and the AEAD is not key-committing; witnesses are assumed honest beyond `f = 0`; verifier work is
 bounded per field, not per log. A concrete exploit that goes beyond what those sentences say is still a finding.

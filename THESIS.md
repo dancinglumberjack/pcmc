@@ -163,9 +163,10 @@ anchor the next anchor MUST be the next epoch under the committed key; a same-ep
 commitment, an epoch started without one, or a key that does not match the commitment is rejected.
 A commitment to, or a transition onto, a key the log already used is rejected (an epoch cannot advance
 without a key change). The verifier keeps a monotone epoch floor (`minEpoch`) and the last head it
-accepted (`knownHead`). Compromise bound: without epoch e's key, nobody can alter history at or before the closing anchor of
-epoch e, whatever other keys they hold; after it they can, until the ratchet, a witness that remembers
-the honest branch, or the detector catches it.
+accepted (`knownHead`). Compromise bound: an adversary who holds none of the epoch keys 1..e (each must be erased at its rotation, spec §7.4) cannot alter history at or before the closing anchor of epoch e, whatever later
+epoch keys, node key or witness keys they hold; after it they can, until the ratchet, a witness that remembers
+the honest branch, or the detector catches it. (Sentence corrected on 2026-12-13: the earlier wording named
+only epoch e's key, which was false for a holder of an earlier epoch key; spec §0.6 and §2.6.)
 
 **Witnesses (§3).** A witness signature means "this anchor extends, in entries and in the anchor
 chain, the last anchor I cosigned for this (run, nodeId), under the epoch rules, and the coordinator

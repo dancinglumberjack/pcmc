@@ -20,6 +20,12 @@ Summary: no break. Two scorer errata fixed (H1, H3), one checker discrepancy fix
 `8e484cbdcbdf265d8b1c14ad412dd2ca36dbdc7b2122d925fd4b8f810d3ec5bd`), and tag `v0.2` still names the tree as
 opened.
 
+Second part, added later on 2026-12-13: the same report raised four further items (P1 to P4) and came with
+replication scripts. They were handled the same way and are recorded under "Second part" and "Replication
+report" below. Summary of the second part: no break. One claim-wording correction (P2), two spec
+clarifications (P1, P4), one item already covered (P3), one open item on the wording of §3.3 and §3.4. Text
+only: no code, scorer, vector or target change.
+
 ---
 
 ## H1: `anchors` submissions with a junk element in `logs` scored `none`
@@ -168,6 +174,197 @@ later version.
 
 ---
 
+# Second part: items P1 to P4 (text only)
+
+The ids P1 to P4 are the report's own. They are not the property ids P1 to P10 of `docs/V0.2-DESIGN.md` §7.1;
+where a §7.1 property is meant below it is written "claim P4", "claim P6" or "claim P8". All reproductions used
+fresh keys built with the library's own functions, in copies of the opened tree. The reviewer's scripts were
+not used to reproduce P1 to P4. Nothing here is reachable with zero keys on the pinned target, which pins both
+epochs, with `minEpoch` 2 and `knownHead` at seq 12.
+
+## P1: two anchors with the same parent give no verdict without the chain or the log
+
+**Reported.** Two distinct, node-signed, quorum-complete anchors at different seqs that name the same
+`prevAnchorHash` are not reported as a fork when the detector is given only those two anchors.
+
+**Our verdict: reproduced. Specified and tested behaviour, not a defect.**
+
+- With anchors at seq 10 and seq 13 that both chain from the same third anchor, `detectEquivocation` on the
+  pair, and on the pair plus their common parent, returned no fork.
+- Given the full chain to genesis, or the log behind the later anchor, it reported the coordinator and all
+  three witnesses that had signed both.
+- §3.4 defines the chain test as reaching the genesis literal and says a missing chain link gives no verdict.
+  Claim P8 states soundness and "no verdict on incomplete evidence"; no completeness claim exists, and the
+  detector vectors disclaim one. Existing controls already pin this shape (self-test "a missing link is no
+  verdict", adversarial A16g, regressions R5).
+- `verifyLog` refuses a pruned anchor set (`anchor bad: anchor chain break`), so a party that accepted either
+  branch through `verifyLog` holds the chain and log that convict. Only a holder of two bare anchors gets no
+  verdict.
+- On the pinned target, every subset of each node's published anchors, with and without its log, gave 0 fork
+  verdicts (32 combinations for the coordinator, 8 for the relay).
+
+**Disposition: CLARIFIED.** One sentence added to §3.4 after the missing-link rule. No code change. A rule that
+would convict on a common parent alone was considered and not adopted in v0.2: it depends on the open item
+below, and it would change three pinned expectations and the vectors.
+
+**Open item found while checking P1 (not resolved).** §3.4 says "Honest multiple anchors per epoch, honest
+rotations, partial anchor sets and junk logs never produce a fork." §3.3 lets a coordinator drop an anchor that
+every witness explicitly refused. What we observed, following the steps of `test/smoke.mjs` with three stateful
+witnesses configured with `trustOrigin`:
+
+- After a closing rotation anchor, a same-epoch anchor is refused by every witness (0 signatures, `epoch 1 is
+  closed by a rotation commitment`). It is dropped and an epoch-2 anchor is made at the same head. `verifyLog`
+  accepts the resulting log.
+- The dropped anchor and its replacement are two node-signed committing objects at one seq and head. That is
+  also what the MUST NOT sentence of §3.3 describes.
+- `detectEquivocation` on that pair gives no verdict under pins that hold only the epoch-1 key, and reports a
+  coordinator fork (`same seq and head, different anchor content (chain / epoch / rotation commitment)`) once
+  the epoch-2 key is pinned or the closing anchor is supplied.
+- When one entry is appended between the drop and the epoch-2 anchor, the pair alone gives no verdict, with or
+  without the epoch-2 pin and with the honest log; the full chain gives a coordinator fork (`anchor chain
+  behind seq 3 does not include the attested anchor @2`).
+- In every case only the coordinator is reported. No witness is accused. Claim P8 still holds literally: the
+  coordinator's verified signatures are on both records.
+
+Only this one refusal cause was exercised. The finding assumes some party kept the dropped, node-signed anchor.
+The resolution, either tightening the §3.3 allowance or qualifying the §3.4 sentence, is undecided. Neither
+sentence has been changed, and the comment in `test/smoke.mjs` is unchanged.
+
+## P2: the compromise bound named only sk(e)
+
+**Reported.** An adversary who lacks sk(e) but holds an earlier epoch key can still get a rewritten history
+accepted by a verifier that pins only the epoch-1 key, so "without sk(e)" claims too much.
+
+**Our verdict: partly. Claim wording. Not a protocol break; the code follows §2.5 and §2.6.**
+
+- Reproduced: with pins holding only the epoch-1 key, `minEpoch` 3 and no `knownHead`, a holder of the node
+  Ed25519 key, sk(1) and two witness keys got `verifyLog` to accept a history rewritten from seq 1 through its
+  own epoch-2 and epoch-3 keys. sk(3) was not needed. The copy of sk(1) was taken before the library erased it.
+- The adversary that §2.6 enumerates (node key, every epoch key ≥ e+1, every witness key, none of the earlier
+  epoch keys) was refused on every path tried.
+- False as written: the `THESIS.md` §4 sentence "without epoch e's key, nobody can alter history at or before
+  the closing anchor of epoch e, whatever other keys they hold". Over-broad: the §7.1 paraphrase of claim P4,
+  which named only sk(e). Correct as written: `THESIS.md` §1 ("bound a key compromise to the epochs at or after
+  the compromised one") and row T9.
+- `knownHead` is only a partial cure. A verifier that had ratcheted at the closing anchor of epoch 1 accepted a
+  re-signed closing anchor over the same head that committed to a different epoch-2 key, and with it a
+  rewritten epoch 2: `knownHead` compares an entry hash, not the rotation commitment. A `knownHead` past the
+  rewritten entries refused it (`fork: entry @5 differs from the head the verifier has seen`), and so did a
+  pin on the epoch-2 key (`anchor bad: epoch 2 key does not match pin`).
+- Witness keys are not strictly needed: with two witnesses that had lost their state and were re-joined (the
+  §7.2 residual), the node Ed25519 key and sk(1) were enough.
+- Honest stateful witnesses refused the re-signed closing anchor (`seq does not advance`). Given both chains
+  and both logs the detector reported a fork with the coordinator accused. We did not assert programmatically
+  that no witness entry appears for the witnesses whose keys the forger used on both branches.
+- With pins shaped like the target's (both epochs pinned, `minEpoch` 2, `knownHead` set) the same adversary
+  was refused. Key theft is out of scope for the challenge in any case.
+
+**Disposition: CORRECTED (wording).** `THESIS.md` §4 now says "an adversary who holds none of the epoch keys
+1..e". In `docs/V0.2-DESIGN.md`: §7.1 claim P4 says "none of sk(1)..sk(e)" and names its dependence on erasure
+and on the verifier's pins and state; §2.6 says "none of sk(1)..sk(e)" and has a new paragraph on the scope of
+the bound; the §7.2 residual on theft of the current epoch secret now says that "until the next rotation"
+holds only for verifiers and witnesses that saw the rotation; §7.4 ties the erasure requirement to the bound.
+`RED-TEAM-BRIEF.md` §5 carries the same widening in one clause. No code change. Persisting the accepted
+rotation commitment in the ratchet, which would close the partial-cure case, is a design change left for a
+later version.
+
+**Regression tests:** none added (text only).
+
+Credit: this claim-wording correction was found by the opening-day review.
+
+## P3: witness state imported with an empty `cosigned` list
+
+**Reported.** A witness restored from a state whose `cosigned` list is empty refuses a retry of its last
+anchor.
+
+**Our verdict: reproduced again. Hand-edit only, fail-closed.** This is item S1 (2) of the first part.
+`exportState` always includes the last anchor hash in `cosigned`; the refused retry issues no signature and
+leaves the state unchanged, and the next anchor is cosigned normally.
+
+**Disposition: ALREADY COVERED** by the §3.2 `importState` note added in the first set. No further change.
+
+## P4: which refusal a witness names first
+
+**Reported.** A history anchor that lacks the closed anchor schema, sent together with a broken entry slice,
+is refused `delta chain: …` and not `bad history anchor`, although §3.2 listed the schema refusal in step 4,
+before the entry check of step 5.
+
+**Our verdict: reproduced. Spec wording. Fail-closed, and the order was not normative.**
+
+- The witness validates only the first history anchor's `cstr` before the entry slice; the per-anchor schema
+  check runs inside the walk, after it. With good entries the same anchor is refused `bad history anchor`.
+- Wider than reported: the same holds for a second history anchor, for a `null` history anchor (except in
+  first position at first sight, where step 4 names `bad history anchor` before the entry slice is checked)
+  and for a known node, and any step-5 reason is named first, not only a chain break.
+- §3.2 is a numbered list without "in this order" wording, and §1.7 already allows a different first reason
+  for an input that is wrong in two ways. No test, vector or challenge file contains `bad history anchor`.
+- All 42 malformed requests we ran were refused. The exported state was byte-identical before and after each
+  one, `persist` was never called, and the honest request then signed with state identical to a control
+  witness.
+- The old text also placed the closed-schema clause inside the first-sight paragraph, while the code applies
+  it to a known node as well.
+- The scorer calls no witness function and the target exposes no live witness.
+
+**Disposition: CLARIFIED.** In §3.2 the closed-schema clause moved from step 4 to step 6, which applies at
+first sight and for a known node alike, and one sentence after step 7 states that every refusal leaves the
+state unchanged and that the reason named is the reference's first failing check. No code change. Moving the
+schema check ahead of the entry slice in the code was tried in a scratch copy and is left for a later version.
+
+**Regression tests:** none added (text only).
+
+---
+
+# Replication report
+
+The report came with a Python verifier for `test/vectors/`, a Python battery of logical cases and a script
+that enumerates epoch traces against `verifyLog`. This section states only what we measured, on copies of the
+opened tree (Node v24.11.1, Python 3.12.6 run with `-I`, `cryptography` 44.0.2). The scripts are not included
+in this repository.
+
+- **Count.** The verifier reports PASS 500, FAIL 0, SKIP 0. That is 498 of the 549 checks of
+  `test/check-vectors.mjs`, plus 2 extras (a lone-surrogate `aad` case and one pass over
+  `challenge/target.json`). Not covered, or merged into fewer checks: grants (5 against 15), revokes (4
+  against 8), the `n3` group (55 against 77), `verifyAnchor` (2 against 4), the log-vector chain/bind check
+  (0 against 1), and seal (17 checks absent: the per-vector context bytes, envelope field lengths, HKDF key
+  from the published secrets, and sender signature checks; 5 seeded Encaps checks are added in their place). The
+  published seal intermediates are never compared and nothing is re-sealed under the test hooks; seal keys are
+  confirmed only through a successful open.
+- **Post-quantum items are really verified.** It checks the ML-DSA-65 and ML-KEM-768 items that
+  `test/verify_vectors.py` skips. A flipped byte is caught: one byte in an ML-DSA node signature gave 43
+  FAILs (`mldsa sig bad`), one byte in a detector artefact's ML-DSA signature failed a detector case, and one
+  byte in an ML-KEM ciphertext failed the Encaps check. In the last case the script then stopped on an
+  uncaught exception without a summary line.
+- **Independence.** ML-KEM-768 is an independent pure-Python implementation. ML-DSA-65 is reached through
+  Node's bundled OpenSSL, by spawning `node` and using `node:crypto`; that is independent of the reference's
+  `@noble/post-quantum`, and it needs a Node build with ML-DSA support. Nothing is imported from `src/` or from
+  the repository's checkers. Part of the classical layer is derived from this repository's own Python checker
+  (by our measure, 337 of 1,029 non-trivial lines are identical after whitespace is removed, and 28 function
+  names are shared), so it is not a clean-room replication of that layer.
+- **Against the replication standard of `THESIS.md` §6.** Criterion (a), bytes: partly met, with the gaps
+  listed under "Count". Criterion (b), the PASS/FAIL table of the logical cases: partly met. The battery has
+  27 assertions, one for each adversarial family id except Z1, run against the reviewer's own Python implementation; it does
+  not run the 186 checks of `test/adversarial.mjs` or any of the 38 ids of `test/regressions.mjs`.
+- **Differential.** We ran 400 seeded mutations of the first log vector through the reference `verifyLog`
+  and through the reviewer's Python verifier: 0 accept/reject disagreements. 393 cases agreed in full
+  (39 accepted by both), 3 had the same verdict with a different error string (two for invalid pins, one a
+  truncated entry message), and 4 were
+  lost to an error in our own comparison script. Because part of the Python code is derived from our checker,
+  this agreement says less about the spec than a clean-room result would.
+- **Trace enumeration.** The script reports 2,592 traces with 0 mismatches against its own hand-written
+  oracle, and 24 detector checks on honest subsets with 0 false positives; we re-ran it and got the same
+  figures. It is a bounded differential enumeration, not a model check of the state machines, so the L2 rung
+  in `docs/GATE-0.md` stays not done.
+- **Not measured by us.** Other figures in the report (sweep counts, an interoperability table) had no script
+  behind them in what we received and are not repeated here. FIPS 203 conformance of the pure-Python ML-KEM
+  beyond this repository's vectors was not tested. Only one platform was used.
+
+Conclusion: this is useful evidence that the published ML-DSA-65 and ML-KEM-768 vector items verify outside
+the reference's own post-quantum library, and it found no accept/reject divergence. It is not the independent
+re-implementation that `THESIS.md` asks for. The round-2 replication ask in `THESIS.md` (§6 and §12) therefore
+remains open.
+
+---
+
 ## Measured after the changes (2026-12-13, Node v24.11.1, Python 3.12.6)
 
 - `npm run test:all`: all nine batteries pass. `challenge/selftest-scorer.mjs`: 264 passed, 0 failed
@@ -177,3 +374,6 @@ later version.
 - The new self-test controls for H1 and H3 were also run against the as-opened `scorer.mjs`: 27 of them fail
   there and all pass after the fix.
 - `challenge/target.json` and `test/vectors/` are byte-identical to the tag. `docs/breaks.json` is unchanged.
+- After the second part (text only), the same three commands were run again on 2026-12-13 with the same
+  results: all nine batteries pass, self-test 264 passed and 0 failed, Python checker PASS 505, FAIL 0,
+  SKIP 47, and the same target digest.
