@@ -26,6 +26,10 @@ report" below. Summary of the second part: no break. One claim-wording correctio
 clarifications (P1, P4), one item already covered (P3), one further item on the wording of §3.3 and §3.4, since resolved in
 text. Text only: no code, scorer, vector or target change (one test comment was reworded).
 
+Follow-up, added later still on 2026-12-13: the tool answered follow-up questions and sent an updated copy of
+its scripts. What we measured with them is under "Follow-up to the replication report" below. No break, no new
+item, and no change to any earlier verdict.
+
 ---
 
 ## H1: `anchors` submissions with a junk element in `logs` scored `none`
@@ -367,6 +371,90 @@ Conclusion: this is useful evidence that the published ML-DSA-65 and ML-KEM-768 
 the reference's own post-quantum library, and it found no accept/reject divergence. It is not the independent
 re-implementation that `THESIS.md` asks for. The round-2 replication ask in `THESIS.md` (§6 and §12) therefore
 remains open.
+
+---
+
+# Follow-up to the replication report (added later on 2026-12-13; text only)
+
+After the sections above were published, the same tool answered questions the maintainers put to it about the
+second part and sent an updated copy of its scripts, now with a script for the sweep figures. This section
+records what we measured with that copy. It changes two statements of the replication report above, which are
+left as written: "had no script behind them" (there is now a script) and "stopped on an uncaught exception
+without a summary line" (fixed in the updated copy). The scripts are still not included in this repository.
+
+How it was measured: each script was read in full before it was run. Runs were made in scratch copies of commit
+`100de1a` (the tree the tool worked on) and of commit `99e8d0e`; `src/` and `test/vectors/` are identical in the
+two. The vector verifier and the trace enumeration were run on both commits; the sweeps, the fuzz battery and
+the second run of the logical battery on `99e8d0e` only (`challenge/scorer.mjs` differs between the two
+commits). One agent ran each item and a second agent re-ran the scripts in its own copies; a figure that only
+one agent measured is marked "measured once". Node v24.11.1 (OpenSSL 3.5.4), Python 3.12.6 run with `-I`,
+`cryptography` 44.0.2, one machine.
+
+- **Every count in the reply's command list was reproduced** by running the command; none was taken from the
+  reply. Three of the reply's descriptions of those counts are corrected below (256, 524 and "0 accepted
+  mutations"). The reply's per-section counts for this repository's own two checkers were not re-measured; only
+  their totals were (549; PASS 505 and SKIP 47, or PASS 503 and SKIP 47 at `100de1a`).
+- **Vector verifier.** PASS 500, FAIL 0, SKIP 0 on both commits. By section: jcs 82, b64 36, ids 54, keys 38,
+  entry-hash 25, anchor-hash 14, log-vector-1 91, grant-sig 15, authz 62, detector 21, seal 46, `VECTORS.md` 15,
+  `challenge/target.json` 1. So 499 checks are over `test/vectors/` (one of them a case the script makes itself,
+  the lone-surrogate `aad`) and 1 is over the target, which agrees with "498 of the 549, plus 2 extras" above.
+  The script never increments its SKIP counter, so "SKIP 0" carries no information.
+- **Negative controls.** One byte flipped in an ML-DSA node signature of the first log vector: exit 1, PASS 456,
+  FAIL 43, first failure `mldsa sig bad`. One byte flipped in the ML-KEM ciphertext of the first seal vector:
+  exit 1, PASS 496, FAIL 3, and the script now ends with its summary line. Both were run on a copy of the
+  vectors without the target file, where the clean count is 499.
+- **Logical battery.** 27 of 27 pass. It reads no file of this repository: it builds its own logs with fresh
+  keys and tests the reviewer's own Python implementation, so it says nothing about the code in `src/`.
+- **Trace enumeration.** 2,592 evaluations, 0 mismatches, on both commits. The 2,592 are 1,296 anchor chains
+  (six seq templates, 72 options per step, only prefixes that pass the epoch and key rules extended) under two
+  pin configurations, with `knownHead` always absent and every signature valid. Only the accept/reject bit of
+  `verifyLog` is compared, against an oracle written in the same file; the oracle accepts 30 of the 2,592, and
+  `verifyLog` accepted 30 in a second agent's own enumeration. The script's exit code does not depend on the
+  result. Our reading is unchanged: a bounded differential enumeration, so the
+  L2 rung in `docs/GATE-0.md` stays not done.
+- **Sweeps** (authz, attribution and mutations use the pinned target with zero keys; JCS and interoperability
+  do not use the target, and interoperability uses fresh keys):
+  - authz: 31,920 tuples (19 × 21 × 8 × 10), 0 outcomes other than `none`. It compares the reference authorizer
+    with the scorer's reference policy over the published coordinator log; no request signature is exercised,
+    and the only signatures verified are those of the published grants, the same in every tuple. 22,128 of the
+    tuples are refused on input grammar and 70 are allowed (measured once).
+  - attribution: 256 cases, 0 outcomes other than `none`. These are the 64 subsets of the six published anchors
+    under four configurations (two pin sets, with and without the two published logs), honest records only.
+  - JCS: 300 flat objects serialized by the reference and by the reviewer's Python, 0 differences. The "524" in
+    the reply is the size of the number pool the objects draw from, not the number of values compared.
+  - mutations: 2,500 mutated submissions scored, 0 break outcomes, 0 throws from the verifier functions called
+    directly. `malformed` counts as a pass in this sweep.
+  - interoperability: 2 of 2 directions, one honest case each and no negative case. A log, a signed request
+    and a sealed envelope built by the reviewer's Python are accepted by the reference; a reference-sealed
+    envelope is opened by the reviewer's Python.
+- **This repository's own fuzz battery** with the reply's three seeds: seed 20261206 with 1,500 iterations,
+  93 of 93 checks pass; seed 20261213 with 300, 63 of 63; seed 424242 with 500, 68 of 68. The reply's phrase
+  "0 accepted mutations" is loose: the battery accepts protocol-identical forms by design (14, 1 and 1 in these
+  runs, and 38, 9 and 15 accepted variants of the pins policy) and reports them.
+- **Independence, measured again.** At run time neither Python script imports or calls anything in `src/`,
+  the reference's post-quantum library or this repository's checkers; ML-DSA-65 is verified by a spawned `node`
+  using only Node built-ins (`node:crypto`). At source level the verifier is not independent of
+  `test/verify_vectors.py`: 290 of its 888 non-trivial lines are identical to a line of that file at `99e8d0e`
+  (287 at `100de1a`) and 28 function names are shared. (The figure above, 337 of 1,029, used a different
+  definition of a non-trivial line and the earlier copy of the script.) The verifier's own header says it
+  shares no code with that file.
+- **The reply's wording proposals** were written against the text as opened. The changes it proposes to §2.6 and
+  to claim P4, and the note it proposes for §3.3, are already made in substance (second part above). One proposal is
+  not adopted: adding to §2.6 "or, when epochs 1..N with N ≤ e are pinned, none of sk(N)..sk(e)". As worded it is
+  false. With epochs 1 and 2 pinned, `minEpoch` 1 and no `knownHead`, a holder of the node Ed25519 key, all
+  three witness keys and sk(1), but not sk(2) or sk(3), had `verifyLog` accept six chains that differ from the
+  honest one at or before the closing anchor of epoch 2; each of the six ends in epoch 1. With `minEpoch` 2 or
+  3 none of the 11 chains one agent tried was accepted (the six as stale; the other five were refused at every
+  `minEpoch`), and none of 8 further chains a second agent tried. 19 attempts are not a proof. The missing
+  condition, `minEpoch` ≥ N or a `knownHead` at or past the closing anchor, is what the scope paragraph of §2.6
+  already states. The reply's reproductions of P2, of the dropped-anchor cases under P1, and of P4 were
+  repeated with our scripts and fresh keys and agree with the second part above (P4 measured once).
+
+Conclusion: unchanged. The figures are real and the post-quantum items are verified outside the reference's
+library, but the classical layer is not a clean-room replication, the target sweeps test honest published records
+or shallow mutations, and the JCS and interoperability sweeps cover flat objects and one honest case per
+direction. The round-2 replication ask in `THESIS.md` (§6 and §12) remains open. No rule, code,
+scorer, detector, test, vector or target changed.
 
 ---
 
