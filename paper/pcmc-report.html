@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Building and correcting a cryptographic construction with AI agents, and opening it to a public break-it challenge: a first-day record of PCMC v0.2</title>
+<style>
+@page { size: Letter; margin: 0.95in 1.05in 0.95in 1.05in; @bottom-center { content: counter(page); font: 9.5pt Cambria, Georgia, serif; color: #333; } }
+@page :first { margin-top: 0.9in; }
+* { box-sizing: border-box; }
+html { font-size: 10.3pt; }
+body { margin: 0; font-family: Cambria, "Times New Roman", Georgia, serif; color: #111; line-height: 1.38; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+h1.title { font-size: 17pt; line-height: 1.22; text-align: center; font-weight: 700; margin: 0 0 14pt; hyphens: none; }
+.author { text-align: center; font-size: 12pt; margin: 0; }
+.date { text-align: center; font-size: 10.5pt; margin: 3pt 0 0; color: #333; }
+.status { text-align: center; font-size: 9pt; color: #444; margin: 8pt 0.6in 0; line-height: 1.3; hyphens: none; }
+.abstract { margin: 18pt 0.55in 14pt; font-size: 9.8pt; }
+.abstract h2 { text-align: center; font-size: 10.5pt; margin: 0 0 5pt; }
+.abstract p { margin: 0; }
+h2 { font-size: 12.5pt; margin: 16pt 0 5pt; text-align: left; break-after: avoid; hyphens: none; }
+h3 { font-size: 10.8pt; margin: 11pt 0 3pt; text-align: left; break-after: avoid; hyphens: none; }
+p { margin: 0 0 6pt; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 6pt; padding-left: 1.5em; }
+li { margin: 0 0 2.5pt; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 0.88em; hyphens: none; overflow-wrap: anywhere; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 8.3pt; line-height: 1.3; background: #f6f6f6; border: 0.5pt solid #ddd; border-radius: 2pt; padding: 5pt 7pt; margin: 4pt 0 8pt; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; hyphens: none; }
+pre code { font-size: inherit; }
+blockquote { margin: 4pt 1.6em 8pt; font-size: 9.8pt; }
+a { color: inherit; text-decoration: none; }
+figure { margin: 6pt auto 8pt; break-inside: avoid; text-align: center; }
+figure svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+figure.w-batteries svg, figure.w-findings svg { width: 74%; } figure.w-timeline svg, figure.w-scoring svg { width: 90%; } figure.w-process svg { width: 94%; }
+figcaption, .tcap { font-size: 9pt; line-height: 1.3; text-align: left; hyphens: none; }
+figcaption { margin-top: 6pt; }
+.tcap { margin: 10pt 0 4pt; break-after: avoid; }
+.tblock { margin-bottom: 10pt; }
+table.bt { border-collapse: collapse; width: 100%; font-size: 8.6pt; line-height: 1.28; text-align: left; hyphens: none; margin: 0 0 10pt; border-top: 1pt solid #111; border-bottom: 1pt solid #111; }
+table.bt th { border-bottom: 0.6pt solid #111; padding: 3pt 6pt 3pt 0; font-weight: 700; vertical-align: bottom; text-align: left; }
+table.bt td { padding: 2.6pt 6pt 2.6pt 0; vertical-align: top; }
+table.bt tr { break-inside: avoid; }
+.tblock table.bt { margin-bottom: 0; }
+h2.refs + ol { font-size: 9.4pt; text-align: left; }
+</style></head>
+<body>
+<h1 class="title">Building and correcting a cryptographic construction with AI agents, and opening it to a public break-it challenge: a first-day record of PCMC v0.2</h1>
+<p class="author">PCMC Authors</p>
+<p class="date">13 December 2026</p>
+<p class="status"><strong>Status: Draft technical report. Not peer reviewed.</strong> Written by the project's maintainers about their own work, drafted and checked with AI agents, and reviewed by no one outside the project. Its account of events is their own.</p>
+<section class="abstract"><h2>Abstract</h2><p>PCMC v0.2 is a coordination protocol that composes standardized primitives (SHA-256, Ed25519, ML-DSA-65, ML-KEM-768, X25519, HKDF-SHA-256, AES-256-GCM) into five constructions of its own: a hash-chained log, witness-cosigned anchors signed with ML-DSA-65, key-bound delegation, an equivocation detector and a hybrid seal. The composition has no proof and no outside review. It was written with AI coding agents under the maintainers' direction, every reviewer the repository identifies was an AI system, and it opened to a public break-it challenge on 13 December 2026. Three AI-assistant reviews of v0.1 produced 16 triaged findings, 12 reproduced. A design review then raised 19 blocking items, an AI red team run by the maintainers 49 findings, and a spec-versus-code audit 21 mismatches. At head the nine Node test programs report 1,830 passing checks and no failures; a separate Python checker passes 505 and skips the 47 post-quantum and detector items it cannot verify. Within three hours of opening, a maintainer-run review led to three commits of published corrections (errata). They fixed two scorer defects, one reachable on the challenge target, and one discrepancy in the Python checker; corrected a claim that was false as written in the thesis and over-broad in the specification's claim list; and qualified a specification sentence about the detector that was false for a flow the specification permits. A fourth, about six hours after opening, corrected the repository's account of its own review history. No break has been reported to the maintainers, who alone adjudicate what counts as one. The challenge had been open for hours when this was written and no outside attempt is on record, so the absence of a reported break is not evidence of security.</p></section>
+<h2>1. Introduction</h2>
+<p>What does the record show when a small construction of standard cryptographic primitives is built, reviewed and corrected mostly by AI agents, with a public adversarial challenge as the outside check?</p>
+<p>We do not answer whether the construction is secure, and add nothing to the claims of its specification's section 7. This report describes one project and tests no hypothesis. A related report, WeaveLayer (reference 1), describes in its abstract a framework one engineer builds by directing coding agents that write and review the code.</p>
+<p>Terms. "The specification" is <code>docs/V0.2-DESIGN.md</code>, "the thesis" <code>THESIS.md</code>, "the register" the findings table R1–R22 in specification section 0.1, and "head" commit <code>ddbb2a7</code>. "Pre-registered" means written in <code>docs/GATE-0.md</code>, which describes itself as written before the work it governs. "Errata commits 1 to 4" (section 4.5) carry three errata sets: commits 1 and 2 are the first and second sets, commit 3 closes an item left open in the second, and commit 4 is the third set.</p>
+<h2>2. What PCMC is</h2>
+<p>PCMC stands for Proof-Carrying Mesh Coordination. The repository describes it as "A coordination protocol for agent/mesh networks that is tamper-evident, equivocation-detecting, attributable and compromise-bounded within a stated model — and a public break-it challenge to find out whether that is actually true." Those four adjectives are design goals; this report establishes none. "Proof-carrying" means records carry their own signatures and anchors, not that a formal proof exists.</p>
+<p>The specification says PCMC "is NOT a new primitive and NOT 'unhackable'". The security of the primitives says nothing about the composition. Every mechanism has prior art, which the repository lists; it says it adds an executable integration profile and a scored challenge.</p>
+<h3>2.1 The constructions</h3>
+<p>The abstract names the constructions; specification sections 2 to 5 define them, over the encoding of section 1, which is based on RFC 8785 canonical JSON.</p>
+<ul>
+<li><strong>Anchors.</strong> Statements about a log head, signed by the node with Ed25519 and ML-DSA-65 (FIPS 204) and cosigned by k of n witnesses, 2k &gt; n. A node's ML-DSA key is valid for an epoch; the anchor closing an epoch commits to the hash of the next epoch's key. The verifier holds pins (trusted public keys and parameters) and persists <code>knownHead</code> and a monotone <code>minEpoch</code> floor.</li>
+<li><strong>Witnesses and detector.</strong> Witnesses are stateful cosigners. For the detector the specification claims soundness of accusation only (P8 below), not completeness: a real fork gets no verdict when the chain or log proving it is not supplied.</li>
+</ul>
+<p>The reference implementation is <code>src/pcmc.mjs</code> (840 physical lines) and <code>src/seal.mjs</code> (151). Its one declared dependency is <code>@noble/post-quantum</code> 0.7.1, whose README says it has not been independently audited, so the ML-DSA-65 and ML-KEM-768 (FIPS 203) operations here rest on that JavaScript implementation.</p>
+<h3>2.2 Claims</h3>
+<p>The normative list is specification section 7.1, headed "Properties (conditional, as stated)": ten properties, P1 to P10. Three are quoted here, changed only by removing the source's code formatting.</p>
+<ul>
+<li><strong>P4.</strong> "Compromise bound: as in §2.6: an adversary holding none of sk(1)..sk(e) (it may hold every epoch key ≥ e+1, the node Ed25519 key and every witness key) cannot alter history at or before the closing anchor of epoch e; later history is theirs until ratchet, witness memory or the detector catches it. The bound depends on the erasure of sk(1)..sk(e) (§7.4) and on the verifier's pins and state (§2.6)."</li>
+<li><strong>P6.</strong> "Equivocation: with 2k &gt; n and honest stateful witnesses, two conflicting anchors cannot both reach quorum; with compromised witnesses they can, and §3.4 attributes the fork to the coordinator and to each double-signing witness."</li>
+<li><strong>P8.</strong> "Attribution soundness: the detector accuses only principals whose verified signatures are on both records of a proven inconsistency, and gives no verdict on incomplete evidence."</li>
+</ul>
+<p>P4 is the corrected wording of 13 December 2026 (section 5.2). The specification follows the list with: "A passing battery proves the pipeline exercises these rules on the cases written down — not that no other case exists."</p>
+<h3>2.3 Non-claims and residuals</h3>
+<p>Specification section 7.3 lists six non-claims, among them no liveness or freshness guarantee beyond the verifier's own persisted state, no physical key erasure, and no novelty beyond integration. Specification section 7.2 lists eleven residuals, to be read in place of this summary. Among them: a verifier with no persisted state accepts any authentic history, including a prefix, whose last anchor has an epoch at or above <code>minEpoch</code>; a stolen or unerased epoch secret stays usable after rotation, with the node Ed25519 key and a witness quorum (or witnesses that lost their state), against a verifier that has not pinned the next epoch's key; any Byzantine witness breaks the quorum intersection argument; and the seal has no forward secrecy for the recipient's long-term key.</p>
+<p>The repository's own line: "No security claim is made beyond <code>docs/V0.2-DESIGN.md</code> §7."</p>
+<h2>3. Method</h2>
+<h3>3.1 Division of labour</h3>
+<p>By the maintainers' own account, which the repository does not record, the work was written with AI coding agents under their direction, and they decided the disposition of every finding and approved every publication.</p>
+<p>The repository states AI agents wrote the test suite, separate critic agents critiqued it, and the audit agent and the 89 red-team agents were separate from the implementing agent. It does not say which model wrote the design or implementation, or whether the "separate" agents were instances of one model; every public commit carries a "Co-Authored-By: Claude Fable 5.2" trailer. Here "separate" means a separate session, not a different model or an independent reviewer.</p>
+<h3>3.2 Review rounds before opening</h3>
+<ol>
+<li><strong>Three AI-assistant reviews</strong> (GPT, Gemini, Antigravity), prompted by the maintainers with the v0.1 thesis text. Model versions were not recorded. No vendor reviewed, endorsed or sponsored the work. The repository's copy of the Gemini review omits the implementation it wrote but did not run.</li>
+<li><strong>Triage.</strong> One agent ran each finding as an executed script against the v0.1 source; a second re-ran and challenged it.</li>
+<li><strong>Design review</strong> of the v0.2 draft, before implementation.</li>
+<li><strong>Red team</strong> on the first v0.2 implementation.</li>
+<li><strong>Spec-versus-code audit</strong>, function by function, after the batteries were green.</li>
+</ol>
+<p><a href="#fig-process">Figure&nbsp;1</a> shows the sequence, with the steps after opening described in section 3.6.</p>
+<figure id="fig-process" class="w-process">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 332" role="img" aria-label="The review and correction process" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<text x="10" y="19" font-size="11" fill="#666666" text-anchor="start" font-weight="600">Before the v0.2 implementation</text>
+<rect x="10" y="28" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="76.0" y="53.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">v0.1 thesis</text>
+<text x="76.0" y="67.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">and code</text>
+<rect x="164" y="28" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="230.0" y="53.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Three AI-assistant</text>
+<text x="230.0" y="67.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">reviews of v0.1</text>
+<line x1="144" y1="57.0" x2="162" y2="57.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="318" y="28" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="384.0" y="47.2" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Triage</text>
+<text x="384.0" y="60.7" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">16 findings run,</text>
+<text x="384.0" y="74.2" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">12 reproduced</text>
+<line x1="298" y1="57.0" x2="316" y2="57.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="472" y="28" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="538.0" y="60.7" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">v0.2 design draft</text>
+<line x1="452" y1="57.0" x2="470" y2="57.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="626" y="28" width="132" height="58" rx="5" fill="#cce3fd" stroke="#257de0" stroke-width="1"/>
+<text x="692.0" y="53.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Design review</text>
+<text x="692.0" y="67.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">19 blocking items</text>
+<line x1="606" y1="57.0" x2="624" y2="57.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="88.0" y="123" font-size="11" fill="#666666" text-anchor="start" font-weight="600">Before opening</text>
+<rect x="10" y="132" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="76.0" y="164.7" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">v0.2 implementation</text>
+<rect x="164" y="132" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="230.0" y="157.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Red team</text>
+<text x="230.0" y="171.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">49 findings</text>
+<line x1="144" y1="161.0" x2="162" y2="161.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="318" y="132" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="384.0" y="157.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Test batteries</text>
+<text x="384.0" y="171.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">4 defects fixed</text>
+<line x1="298" y1="161.0" x2="316" y2="161.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="472" y="132" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="538.0" y="157.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Spec-versus-code audit</text>
+<text x="538.0" y="171.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">21 mismatches</text>
+<line x1="452" y1="161.0" x2="470" y2="161.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="626" y="132" width="132" height="58" rx="5" fill="#cce3fd" stroke="#257de0" stroke-width="1"/>
+<text x="692.0" y="151.2" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Tag v0.2</text>
+<text x="692.0" y="164.7" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">target pinned,</text>
+<text x="692.0" y="178.2" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">challenge opens</text>
+<line x1="606" y1="161.0" x2="624" y2="161.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="88.0" y="227" font-size="11" fill="#666666" text-anchor="start" font-weight="600">After opening (repeats for each report)</text>
+<rect x="10" y="236" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="76.0" y="268.7" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Report or review</text>
+<rect x="164" y="236" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="230.0" y="255.2" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Reproduce</text>
+<text x="230.0" y="268.7" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">on a copy of</text>
+<text x="230.0" y="282.2" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">the opened tree</text>
+<line x1="144" y1="265.0" x2="162" y2="265.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="318" y="236" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="384.0" y="261.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Second agent</text>
+<text x="384.0" y="275.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">tries to overturn</text>
+<line x1="298" y1="265.0" x2="316" y2="265.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="472" y="236" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="538.0" y="261.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Maintainers decide</text>
+<text x="538.0" y="275.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">the disposition</text>
+<line x1="452" y1="265.0" x2="470" y2="265.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="626" y="236" width="132" height="58" rx="5" fill="#cce3fd" stroke="#257de0" stroke-width="1"/>
+<text x="692.0" y="255.2" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Erratum</text>
+<text x="692.0" y="268.7" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">dated record</text>
+<text x="692.0" y="282.2" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">and commit</text>
+<line x1="606" y1="265.0" x2="624" y2="265.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<path d="M692.0,86 L692.0,96 L76.0,96 L76.0,130" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<path d="M692.0,190 L692.0,200 L76.0,200 L76.0,234" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="10" y="322" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">Never changed after opening: the target file, its pinned digest, the test vectors and the tag.</text>
+</svg>
+<figcaption><b>Figure 1:</b> The review and correction process in three lanes: before implementation, before opening, and after opening. The counts are those of section 4.1, and the steps are those of sections 3.2 and 3.6.</figcaption>
+</figure>
+
+<p>The project states two rules: make no claim beyond specification section 7, and turn every finding into a named test. Neither held without exception: one specification section 7 claim was over-broad at opening (section 5.2), and errata commits 2 and 3 added no tests (sections 5.2 and 5.3).</p>
+<h3>3.3 The pinned target and the tag</h3>
+<p>The challenge target is one frozen file, <code>challenge/target.json</code> (173,706 bytes), described in specification section 6.1: a log across two epochs with a key rotation, three witnesses at k = 2, a delegation chain and a sealed envelope. The repository states that every secret key for the target was discarded at generation; this cannot be proved from outside.</p>
+<p>The scoring command, <code>challenge/check-break.mjs</code>, refuses to score unless the target file's SHA-256 equals</p>
+<pre><code>8e484cbdcbdf265d8b1c14ad412dd2ca36dbdc7b2122d925fd4b8f810d3ec5bd
+</code></pre>
+<p>The tag <code>v0.2</code> names the opening commit, <code>2f4214e</code>.</p>
+<h3>3.4 The scorer decides the outcome</h3>
+<p>An attacker submits a JSON file of one of five kinds, <code>anchors</code> among them. The scorer, run on the submitter's own machine, returns one of 11 outcomes defined in specification section 6.3: eight breaks (among them <code>equivocation</code>), one bug (<code>over-denial</code>), <code>none</code> and <code>malformed</code>. With the verifier's <code>knownHead</code> pinned, the repository states that only four break outcomes are reachable without a key. <a href="#fig-scoring">Figure&nbsp;2</a> shows the path of a submission.</p>
+<figure id="fig-scoring" class="w-scoring">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-label="How a challenge submission is scored" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<rect x="10" y="86" width="150" height="70" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="85.0" y="105.0" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Submission (JSON)</text>
+<text x="85.0" y="118.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">one of five kinds:</text>
+<text x="85.0" y="131.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">log, authz, anchors,</text>
+<text x="85.0" y="144.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">attribution, seal</text>
+<rect x="196" y="86" width="150" height="70" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="271.0" y="105.0" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Pin check</text>
+<text x="271.0" y="118.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">SHA-256 of the target</text>
+<text x="271.0" y="131.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">equals the pinned</text>
+<text x="271.0" y="144.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">digest?</text>
+<rect x="382" y="86" width="140" height="70" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="452.0" y="105.0" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Scorer</text>
+<text x="452.0" y="118.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">runs the reference</text>
+<text x="452.0" y="131.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">verifier on the</text>
+<text x="452.0" y="144.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">submitter's machine</text>
+<line x1="162" y1="121" x2="194" y2="121" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<line x1="348" y1="121" x2="380" y2="121" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="364" y="114" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">yes</text>
+<rect x="196" y="196" width="150" height="40" rx="5" fill="#f5f5f5" stroke="#c2c2c2" stroke-width="1"/>
+<text x="271.0" y="219.5" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Refuses to score</text>
+<line x1="271" y1="158" x2="271" y2="194" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="279" y="180" font-size="10" fill="#666666" text-anchor="start" font-weight="400">no</text>
+<rect x="560" y="10" width="190" height="92" rx="5" fill="#cce3fd" stroke="#257de0" stroke-width="1"/>
+<text x="655.0" y="33.5" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Break (8 outcomes)</text>
+<text x="655.0" y="46.5" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">forgery, rollback, downgrade,</text>
+<text x="655.0" y="59.5" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">escalation, revocation,</text>
+<text x="655.0" y="72.5" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">equivocation, false-attribution,</text>
+<text x="655.0" y="85.5" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">seal-recovery</text>
+<rect x="560" y="114" width="190" height="40" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="655.0" y="131.0" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Bug (1 outcome)</text>
+<text x="655.0" y="144.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">over-denial</text>
+<rect x="560" y="166" width="190" height="40" rx="5" fill="#f5f5f5" stroke="#c2c2c2" stroke-width="1"/>
+<text x="655.0" y="183.0" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">No result (2 outcomes)</text>
+<text x="655.0" y="196.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">none, malformed</text>
+<path d="M524,110 L540,110 L540,56 L558,56" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<line x1="524" y1="126" x2="558" y2="134" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<path d="M524,140 L540,140 L540,186 L558,186" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+</svg>
+<figcaption><b>Figure 2:</b> How a challenge submission is scored: the five submission kinds, the digest check of section 3.3, and the 11 outcomes of specification section 6.3, grouped as in section 3.4.</figcaption>
+</figure>
+
+<p>The challenge therefore tests a narrow slice of the claims. Obtaining keys is out of scope, the target pins both epochs and the honest head, and the scorer calls no witness function. An unbroken challenge gives no evidence about the compromise bound (P4) or what honest stateful witnesses prevent (P6); the only evidence for those is the project's own tests.</p>
+<p>The scorer alone decides what counts as a break, so a scorer error is a challenge error. Its self-test, <code>challenge/selftest-scorer.mjs</code>, shows the scorer classifies the listed cases on a fresh target whose keys it holds, not that the protocol is secure. The repository's rule as opened is that a scorer edge case is a harness bug, disclosed as an erratum, counting as neither a break nor a survival. The maintainers call this rule and the order of steps pre-registered, but the public history begins with the opening commit and the pre-registration document was edited for publication that day, so a reader cannot verify that any rule predates opening.</p>
+<h3>3.5 Test batteries and the second-language checker</h3>
+<p>The reference implementation produced the vectors in <code>test/vectors/</code>, so the Node check cannot alone show they are right. <code>test/verify_vectors.py</code> (1,244 physical lines) is a Python checker that loads no Node or reference code and reimplements the classical parts. It skips every item needing ML-DSA-65 or ML-KEM-768 and all detector vectors; for those the repository's only checker is the implementation that generated them.</p>
+<h3>3.6 Errata discipline after opening</h3>
+<p>After opening, the target, the pinned digest, the vectors and the tag may not change. The scorer and its self-test, the checkers, and the specification and thesis text may, with a dated entry in specification section 0.6 giving verdict and disposition, and a commit description stating what did and did not change.</p>
+<p>The stated method per reported item: one AI agent reproduced it on a copy of the opened tree; a second, separate agent tried to overturn the result in both directions before anything was edited.</p>
+<h2>4. The record</h2>
+<p>Test counts were measured for this report on one machine (Windows 11, Node v24.11.1, Python 3.12.6, <code>cryptography</code> 44.0.2). Finding counts were read from <code>docs/TRIAGE-2026-12-06.md</code>, specification sections 0.1 to 0.6 and <code>docs/reviews/</code>.</p>
+<h3>4.1 Reviews before opening</h3>
+<p><a href="#tab-reviews">Table&nbsp;1</a> lists the rounds, <a href="#tab-triage">Table&nbsp;2</a> the triage verdicts and <a href="#tab-dispositions">Table&nbsp;3</a> the dispositions.</p>
+<div class="tblock"><p class="tcap" id="tab-reviews"><b>Table 1:</b> Review rounds before opening and their findings as enumerated.</p><table class="bt">
+<thead>
+<tr>
+<th>Round</th>
+<th>Reviewer</th>
+<th>Findings as enumerated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1 review</td>
+<td>GPT; executed code</td>
+<td>2 counterexamples; 10-row property critique; 4 scorer findings</td>
+</tr>
+<tr>
+<td>v0.1 review</td>
+<td>Gemini; static, nothing executed</td>
+<td>5 counterexamples; 5 specification ambiguities; 10 property critiques; 6 harness-gaming vectors</td>
+</tr>
+<tr>
+<td>v0.1 review</td>
+<td>Antigravity; executed code on a maintainer's machine</td>
+<td>10 counterexample rows; 3 underspecifications</td>
+</tr>
+<tr>
+<td>Design review</td>
+<td>Three review topics; performer not stated in the repository</td>
+<td>19 blocking items (D1–D19)</td>
+</tr>
+<tr>
+<td>Red team</td>
+<td>89 AI agents run by the maintainers; ten review topics</td>
+<td>49 findings: 28 confirmed, 21 contested</td>
+</tr>
+<tr>
+<td>Test batteries</td>
+<td>Test and critic AI agents</td>
+<td>4 defects in the v0.2 code, all fixed</td>
+</tr>
+<tr>
+<td>Spec-versus-code audit</td>
+<td>One separate AI agent</td>
+<td>21 mismatches, 9 ambiguities, 20 unspecified behaviours</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tblock"><p class="tcap" id="tab-triage"><b>Table 2:</b> Triage verdicts for the 16 findings from the v0.1 reviews.</p><table class="bt">
+<thead>
+<tr>
+<th>Triage verdict</th>
+<th>Count</th>
+<th>Ids</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REPRODUCED</td>
+<td>12</td>
+<td>F01, F02, F04, F05, F06, F07, F08, F09, F13, F14, F15, F16</td>
+<td>Accepted; defect in the v0.1 code</td>
+</tr>
+<tr>
+<td>SPEC_ONLY</td>
+<td>1</td>
+<td>F03</td>
+<td>Text wrong, code right</td>
+</tr>
+<tr>
+<td>NOT_REPRODUCED</td>
+<td>3</td>
+<td>F10, F11, F12</td>
+<td>Rejected as stated; see section 5.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Of the 12 reproduced findings, 5 needed no key, 5 needed coordinator or witness keys, and 2 (F08, F09) were replication or interface hazards. The second agent agreed with 15 of 16 rows outright and, for F05, kept the verdict but lowered the severity from high to medium.</p>
+<div class="tblock"><p class="tcap" id="tab-dispositions"><b>Table 3:</b> Dispositions of the register, one reviewer suggestion and the audit mismatches.</p><table class="bt">
+<thead>
+<tr>
+<th>Item</th>
+<th>Disposition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register R1–R22</td>
+<td>22 rows, each with a v0.2 answer; 14 correspond to a triage finding and 8 to none; F10 and F11 have no row</td>
+</tr>
+<tr>
+<td>Reviewer suggestion to put the next-epoch key hash on every anchor</td>
+<td>Not followed; the transition is pinned to the closing anchor instead</td>
+</tr>
+<tr>
+<td>Audit mismatches, by kind</td>
+<td>8 specification wrong, 8 wording, 5 string mismatch</td>
+</tr>
+<tr>
+<td>Audit outcome</td>
+<td>3 code changes; the remainder specification text</td>
+</tr>
+</tbody>
+</table></div>
+<p>The red-team status table (specification section 0.3) lists the findings in 32 rows: 25 marked fixed and 7 not fixed (1 superseded, 1 not in v0.2, 2 accepted by design, 2 documented residuals, 1 documented non-claim). <a href="#fig-findings">Figure&nbsp;3</a> charts the triage, red-team and audit counts.</p>
+<figure id="fig-findings" class="w-findings">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 310" role="img" aria-label="Findings before opening, by round and by verdict or kind" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<line x1="564.0" y1="4" x2="564.0" y2="288" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="498.3" y1="4" x2="498.3" y2="288" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="432.7" y1="4" x2="432.7" y2="288" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="367.0" y1="4" x2="367.0" y2="288" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="301.3" y1="4" x2="301.3" y2="288" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="235.7" y1="4" x2="235.7" y2="288" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="170.0" y1="4" x2="170.0" y2="288" stroke="#c2c2c2" stroke-width="1"/>
+<text x="0" y="23" font-size="11" fill="#191919" text-anchor="start" font-weight="600">Triage of the v0.1 reviews (16 findings)</text>
+<text x="0" y="125" font-size="11" fill="#191919" text-anchor="start" font-weight="600">Red team on the first v0.2 implementation (49 findings)</text>
+<text x="0" y="203" font-size="11" fill="#191919" text-anchor="start" font-weight="600">Spec-versus-code audit (21 mismatches)</text>
+<text x="170.0" y="302" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<text x="235.7" y="302" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">5</text>
+<text x="301.3" y="302" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">10</text>
+<text x="367.0" y="302" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">15</text>
+<text x="432.7" y="302" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">20</text>
+<text x="498.3" y="302" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">25</text>
+<text x="564.0" y="302" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">30</text>
+<text x="162" y="43" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Reproduced</text>
+<path d="M170,32 h154.6 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-154.6 z" fill="#257de0"/>
+<text x="333.6" y="43" font-size="11" fill="#191919" text-anchor="start" font-weight="600">12</text>
+<text x="162" y="67" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Not reproduced</text>
+<path d="M170,56 h36.4 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-36.4 z" fill="#257de0"/>
+<text x="215.4" y="67" font-size="11" fill="#191919" text-anchor="start" font-weight="600">3</text>
+<text x="162" y="91" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Specification text only</text>
+<path d="M170,80 h10.1 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-10.1 z" fill="#257de0"/>
+<text x="189.1" y="91" font-size="11" fill="#191919" text-anchor="start" font-weight="600">1</text>
+<text x="162" y="145" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Confirmed</text>
+<path d="M170,134 h364.7 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-364.7 z" fill="#257de0"/>
+<text x="543.7" y="145" font-size="11" fill="#191919" text-anchor="start" font-weight="600">28</text>
+<text x="162" y="169" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Contested</text>
+<path d="M170,158 h272.8 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-272.8 z" fill="#257de0"/>
+<text x="451.8" y="169" font-size="11" fill="#191919" text-anchor="start" font-weight="600">21</text>
+<text x="162" y="223" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Specification wrong</text>
+<path d="M170,212 h102.1 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-102.1 z" fill="#257de0"/>
+<text x="281.1" y="223" font-size="11" fill="#191919" text-anchor="start" font-weight="600">8</text>
+<text x="162" y="247" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Wording</text>
+<path d="M170,236 h102.1 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-102.1 z" fill="#257de0"/>
+<text x="281.1" y="247" font-size="11" fill="#191919" text-anchor="start" font-weight="600">8</text>
+<text x="162" y="271" font-size="11" fill="#191919" text-anchor="end" font-weight="400">String mismatch</text>
+<path d="M170,260 h62.7 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-62.7 z" fill="#257de0"/>
+<text x="241.7" y="271" font-size="11" fill="#191919" text-anchor="start" font-weight="600">5</text>
+</svg>
+<figcaption><b>Figure 3:</b> Findings before opening, by round and by verdict or kind: the triage of the v0.1 reviews, the red team and the spec-versus-code audit. The counts are those of the three tables in section 4.1.</figcaption>
+</figure>
+
+<h3>4.2 Test batteries</h3>
+<p>Measured at head. No battery failed, and only the Python checker skipped anything. <a href="#tab-batteries">Table&nbsp;4</a> gives the counts and <a href="#fig-batteries">Figure&nbsp;4</a> charts the nine Node batteries.</p>
+<div class="tblock"><p class="tcap" id="tab-batteries"><b>Table 4:</b> Passing checks per test battery at head.</p><table class="bt">
+<thead>
+<tr>
+<th>Battery</th>
+<th>Pass</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>smoke</td>
+<td>64</td>
+<td></td>
+</tr>
+<tr>
+<td>adversarial</td>
+<td>186</td>
+<td></td>
+</tr>
+<tr>
+<td>regressions</td>
+<td>396</td>
+<td>38 ids: 35 with executable checks, 3 N/A (R11, R21, R22)</td>
+</tr>
+<tr>
+<td>red-team follow-ups</td>
+<td>97</td>
+<td>One check is informational and cannot fail</td>
+</tr>
+<tr>
+<td>seal</td>
+<td>59</td>
+<td></td>
+</tr>
+<tr>
+<td>differential</td>
+<td>122</td>
+<td>Against in-file baseline designs only, not any deployed tool</td>
+</tr>
+<tr>
+<td>fuzz</td>
+<td>93</td>
+<td>Seed 20261206, 1,500 iterations</td>
+</tr>
+<tr>
+<td>vector check (Node)</td>
+<td>549</td>
+<td>14 JSON vector files</td>
+</tr>
+<tr>
+<td>scorer self-test</td>
+<td>264</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Total, <code>npm run test:all</code></strong></td>
+<td><strong>1,830</strong></td>
+<td>Exit 0</td>
+</tr>
+<tr>
+<td>Python checker</td>
+<td>505</td>
+<td>47 skipped</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-batteries" class="w-batteries">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 262" role="img" aria-label="Passing checks per test battery at head" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<line x1="564.0" y1="4" x2="564.0" y2="226" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="495.0" y1="4" x2="495.0" y2="226" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="426.0" y1="4" x2="426.0" y2="226" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="357.0" y1="4" x2="357.0" y2="226" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="288.0" y1="4" x2="288.0" y2="226" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="219.0" y1="4" x2="219.0" y2="226" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="150.0" y1="4" x2="150.0" y2="226" stroke="#c2c2c2" stroke-width="1"/>
+<text x="150.0" y="240" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<text x="219.0" y="240" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">100</text>
+<text x="288.0" y="240" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">200</text>
+<text x="357.0" y="240" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">300</text>
+<text x="426.0" y="240" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">400</text>
+<text x="495.0" y="240" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">500</text>
+<text x="564.0" y="240" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">600</text>
+<text x="142" y="17" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Vector check (Node)</text>
+<path d="M150,6 h375.8 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-375.8 z" fill="#257de0"/>
+<text x="534.8" y="17" font-size="11" fill="#191919" text-anchor="start" font-weight="600">549</text>
+<text x="142" y="41" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Regressions</text>
+<path d="M150,30 h270.2 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-270.2 z" fill="#257de0"/>
+<text x="429.2" y="41" font-size="11" fill="#191919" text-anchor="start" font-weight="600">396</text>
+<text x="142" y="65" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Scorer self-test</text>
+<path d="M150,54 h179.2 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-179.2 z" fill="#257de0"/>
+<text x="338.2" y="65" font-size="11" fill="#191919" text-anchor="start" font-weight="600">264</text>
+<text x="142" y="89" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Adversarial</text>
+<path d="M150,78 h125.3 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-125.3 z" fill="#257de0"/>
+<text x="284.3" y="89" font-size="11" fill="#191919" text-anchor="start" font-weight="600">186</text>
+<text x="142" y="113" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Differential</text>
+<path d="M150,102 h81.2 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-81.2 z" fill="#257de0"/>
+<text x="240.2" y="113" font-size="11" fill="#191919" text-anchor="start" font-weight="600">122</text>
+<text x="142" y="137" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Red-team follow-ups</text>
+<path d="M150,126 h63.9 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-63.9 z" fill="#257de0"/>
+<text x="222.9" y="137" font-size="11" fill="#191919" text-anchor="start" font-weight="600">97</text>
+<text x="142" y="161" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Fuzz</text>
+<path d="M150,150 h61.2 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-61.2 z" fill="#257de0"/>
+<text x="220.2" y="161" font-size="11" fill="#191919" text-anchor="start" font-weight="600">93</text>
+<text x="142" y="185" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Smoke</text>
+<path d="M150,174 h41.2 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-41.2 z" fill="#257de0"/>
+<text x="200.2" y="185" font-size="11" fill="#191919" text-anchor="start" font-weight="600">64</text>
+<text x="142" y="209" font-size="11" fill="#191919" text-anchor="end" font-weight="400">Seal</text>
+<path d="M150,198 h37.7 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-37.7 z" fill="#257de0"/>
+<text x="196.7" y="209" font-size="11" fill="#191919" text-anchor="start" font-weight="600">59</text>
+<text x="0" y="256" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">Passing checks at head. Failures: 0 in every battery. Total 1,830.</text>
+</svg>
+<figcaption><b>Figure 4:</b> Passing checks per Node test battery at head, largest first. The values are those of the battery table in section 4.2; the Python checker is not drawn.</figcaption>
+</figure>
+
+<p>The 47 skips are 9 key derivations, 10 log items depending on ML-DSA signatures or quorum checks, all 21 detector cases, and 7 seal items needing ML-KEM.</p>
+<h3>4.3 After opening: findings</h3>
+<p>All items below except the last came from one review: on opening day a maintainer ran an AI assistant (Antigravity) against the opened tree. The repository states it is not an independent party. Its ids P1–P4 are written OD-P1 to OD-P4 here, distinct from the properties of section 2.2. The record credits the review for H1, H3 and OD-P2 only. <a href="#tab-after-opening">Table&nbsp;5</a> lists the items.</p>
+<div class="tblock"><p class="tcap" id="tab-after-opening"><b>Table 5:</b> Items handled after opening, with errata commit, verdict and change.</p><table class="bt">
+<thead>
+<tr>
+<th>Id</th>
+<th>Errata commit</th>
+<th>Verdict</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>1</td>
+<td>Reproduced; scorer erratum, reachable on the pinned target; not a break</td>
+<td>Code</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>1</td>
+<td>Partly; scorer erratum, not reachable on the pinned target with the reference verifier</td>
+<td>Code (two of three points); a comment for the third</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>1</td>
+<td>Reproduced; Python checker differed in error type and text only</td>
+<td>Code, plus two negative checks</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>1</td>
+<td>Reproduced; specification wording, and a hand-edit case that fails closed</td>
+<td>Text</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>1</td>
+<td>Mechanics reproduce; not a defect; documented scope</td>
+<td>Text</td>
+</tr>
+<tr>
+<td>OD-P1</td>
+<td>2</td>
+<td>Reproduced; specified and tested behaviour, not a defect</td>
+<td>Text</td>
+</tr>
+<tr>
+<td>OD-P2</td>
+<td>2</td>
+<td>Partly; claim wording; not a protocol break</td>
+<td>Text</td>
+</tr>
+<tr>
+<td>OD-P3</td>
+<td>2</td>
+<td>Reproduced; same as S1, second point</td>
+<td>None</td>
+</tr>
+<tr>
+<td>OD-P4</td>
+<td>2</td>
+<td>Reproduced; specification wording; fails closed</td>
+<td>Text</td>
+</tr>
+<tr>
+<td>Dropped anchors</td>
+<td>2, 3</td>
+<td>Maintainers' own finding while checking OD-P1; see section 5.3</td>
+<td>Text, and one smoke-test comment</td>
+</tr>
+</tbody>
+</table></div>
+<p>The record for the first and second errata sets states that no break was found; the commit closing the dropped-anchor item states only that no rule, code, detector, vector or target changed. Errata commit 4 corrects the review record (section 5.5). Every "not a break" verdict was reached by the maintainers and their own AI agents. <code>docs/breaks.json</code>, which lists only breaks the maintainers have verified, holds an empty list and is unchanged since the tag.</p>
+<h3>4.4 Checks at the tag and now</h3>
+<p><a href="#tab-tag-vs-head">Table&nbsp;6</a> compares the tag and head.</p>
+<div class="tblock"><p class="tcap" id="tab-tag-vs-head"><b>Table 6:</b> Checks and files at the tag and at head.</p><table class="bt">
+<thead>
+<tr>
+<th>Item</th>
+<th>At the tag (<code>2f4214e</code>)</th>
+<th>At head (<code>ddbb2a7</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scorer self-test checks</td>
+<td>229</td>
+<td>264</td>
+</tr>
+<tr>
+<td>Python checker PASS</td>
+<td>503, 47 skipped</td>
+<td>505, 47 skipped</td>
+</tr>
+<tr>
+<td><code>challenge/target.json</code> SHA-256</td>
+<td><code>8e484cbd…c5bd</code></td>
+<td>Same; same git blob</td>
+</tr>
+<tr>
+<td><code>test/vectors/</code>, <code>test/check-vectors.mjs</code>, <code>src/</code>, <code>check-break.mjs</code>, <code>generate-target.mjs</code></td>
+<td>—</td>
+<td>No difference from the tag</td>
+</tr>
+<tr>
+<td>Files changed under <code>src/</code>, <code>test/</code>, <code>challenge/</code></td>
+<td>—</td>
+<td><code>challenge/scorer.mjs</code>, <code>challenge/selftest-scorer.mjs</code>, <code>test/verify_vectors.py</code>, <code>test/smoke.mjs</code> (one comment)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 35 added self-test checks come from 39 inserted lines. Of those 35 checks, 27 fail on the as-opened scorer (stated by the repository and re-measured here).</p>
+<h3>4.5 Commit timeline</h3>
+<p>All six commits are dated 13 December 2026 (-0800). Times are commit times; push times are not recorded. <a href="#tab-timeline">Table&nbsp;7</a> lists them and <a href="#fig-timeline">Figure&nbsp;5</a> places them on the day.</p>
+<div class="tblock"><p class="tcap" id="tab-timeline"><b>Table 7:</b> Commits on opening day, with commit times and lines added and removed.</p><table class="bt">
+<thead>
+<tr>
+<th>Time</th>
+<th>Commit</th>
+<th>Content</th>
+<th>Lines added / removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09:51:00</td>
+<td><code>2f4214e</code></td>
+<td>Opening; tag <code>v0.2</code>; 60 files</td>
+<td>21,441 / 0</td>
+</tr>
+<tr>
+<td>09:53:53</td>
+<td><code>100de1a</code></td>
+<td>Challenge page wording, 1 file</td>
+<td>6 / 5</td>
+</tr>
+<tr>
+<td>11:21:55</td>
+<td><code>3e84a58</code></td>
+<td>Errata commit 1: scorer, self-test, Python checker, text; 8 files</td>
+<td>310 / 20</td>
+</tr>
+<tr>
+<td>11:51:32</td>
+<td><code>29f6f6c</code></td>
+<td>Errata commit 2: text only; 4 files</td>
+<td>273 / 13</td>
+</tr>
+<tr>
+<td>12:05:51</td>
+<td><code>b7eba2a</code></td>
+<td>Errata commit 3: text and one comment; 3 files</td>
+<td>28 / 15</td>
+</tr>
+<tr>
+<td>15:57:22</td>
+<td><code>ddbb2a7</code></td>
+<td>Errata commit 4: corrections to the review record; text only; 8 files</td>
+<td>142 / 43</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-timeline" class="w-timeline">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 214" role="img" aria-label="Commits on opening day" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<line x1="30" y1="108" x2="730" y2="108" stroke="#c2c2c2" stroke-width="1.2"/>
+<line x1="80.0" y1="104" x2="80.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="80.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">10:00</text>
+<line x1="180.0" y1="104" x2="180.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="180.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">11:00</text>
+<line x1="280.0" y1="104" x2="280.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="280.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">12:00</text>
+<line x1="380.0" y1="104" x2="380.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="380.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">13:00</text>
+<line x1="480.0" y1="104" x2="480.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="480.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">14:00</text>
+<line x1="580.0" y1="104" x2="580.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="580.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">15:00</text>
+<line x1="680.0" y1="104" x2="680.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="680.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">16:00</text>
+<line x1="65.0" y1="108" x2="65.0" y2="46" stroke="#666666" stroke-width="1"/>
+<circle cx="65.0" cy="108" r="5" fill="#257de0" stroke="#257de0" stroke-width="2"/>
+<text x="71.0" y="35" font-size="10.5" fill="#191919" text-anchor="start" font-weight="600">09:51  Opening commit, tag v0.2</text>
+<text x="71.0" y="48" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">60 files; page wording fixed at 09:53</text>
+<line x1="216.7" y1="108" x2="216.7" y2="78" stroke="#666666" stroke-width="1"/>
+<circle cx="216.7" cy="108" r="5" fill="#257de0" stroke="#257de0" stroke-width="2"/>
+<text x="222.7" y="67" font-size="10.5" fill="#191919" text-anchor="start" font-weight="600">11:21  Errata commit 1</text>
+<text x="222.7" y="80" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">scorer, self-test, Python checker</text>
+<line x1="265.8" y1="108" x2="265.8" y2="142" stroke="#666666" stroke-width="1"/>
+<circle cx="265.8" cy="108" r="5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="259.8" y="150" font-size="10.5" fill="#191919" text-anchor="end" font-weight="600">11:51  Errata commit 2</text>
+<text x="259.8" y="163" font-size="10.5" fill="#666666" text-anchor="end" font-weight="400">text only</text>
+<line x1="290.0" y1="108" x2="290.0" y2="174" stroke="#666666" stroke-width="1"/>
+<circle cx="290.0" cy="108" r="5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="296.0" y="182" font-size="10.5" fill="#191919" text-anchor="start" font-weight="600">12:05  Errata commit 3</text>
+<text x="296.0" y="195" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">text and one comment</text>
+<line x1="675.0" y1="108" x2="675.0" y2="78" stroke="#666666" stroke-width="1"/>
+<circle cx="675.0" cy="108" r="5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="669.0" y="67" font-size="10.5" fill="#191919" text-anchor="end" font-weight="600">15:57  Errata commit 4</text>
+<text x="669.0" y="80" font-size="10.5" fill="#666666" text-anchor="end" font-weight="400">review record, text only</text>
+<circle cx="36" cy="200" r="5" fill="#257de0" stroke="#257de0" stroke-width="2"/>
+<text x="48" y="204" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">commit changes executable code</text>
+<circle cx="250" cy="200" r="5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="262" y="204" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">no executable code changed</text>
+<text x="730" y="204" font-size="10.5" fill="#666666" text-anchor="end" font-weight="400">Commit times, 13 December 2026 (UTC-8)</text>
+</svg>
+<figcaption><b>Figure 5:</b> Commits on opening day, 13 December 2026, placed by commit time. The times and contents are those of the commit table in section 4.5; filled markers are commits that changed executable code.</figcaption>
+</figure>
+
+<p>The net difference from opening to head is 747 added and 84 removed across 14 files. Only errata commit 1 changed executable code: the scorer by 10 lines added and 6 removed, two of which change behaviour; the self-test by 39 added; the Python checker by 17 added and 1 removed.</p>
+<h2>5. What went wrong</h2>
+<h3>5.1 Two scorer defects found after opening</h3>
+<p><strong>H1.</strong> Specification section 6.3 said an <code>anchors</code> submission whose <code>logs</code> field contains a non-array element is <code>malformed</code>. The scorer as opened did not check this: it returned <code>none</code> for such a submission built from published records, and <code>equivocation</code> for a real fork submitted with a junk log element. After the one-line fix both return <code>malformed</code>.</p>
+<p>One live scoring rule therefore changed about ninety minutes after opening. An <code>equivocation</code> result on such a submission, scored before the fix was pushed (commit time 11:21:55), would now be <code>malformed</code>. The repository states such forks were built only with every key held and none is known on the pinned target. Under the section 3.4 rule such a result is neither a break nor a survival. Anyone who scored an <code>anchors</code> submission with the as-opened scorer should re-score it at head and send it in if they believe it a break.</p>
+<p><strong>H3.</strong> An entry past the published head that repeated a published type and body was not treated as new. The repository states this was not reachable on the pinned target with the reference verifier and the fix changes no outcome. A note frozen inside <code>target.json</code> still describes the old rule.</p>
+<p>The self-test passed its 229 checks at opening; it lacked cases that would catch either defect.</p>
+<h3>5.2 A claim-wording error in the thesis and specification</h3>
+<p>OD-P2 was an error in the wording of P4, which as paraphrased in specification section 7.1 at opening named only the key of epoch e. The record (specification section 0.6) shows that an adversary holding an earlier epoch key, the node Ed25519 key and two witness keys (or with two witnesses that had lost their state) rewrote the history from seq 1, and a verifier that pinned only the epoch-1 key accepted it. Persisted verifier state was only a partial cure: a verifier that had ratcheted its <code>knownHead</code> at the closing anchor of epoch 1 accepted a re-signed closing anchor committing to a different epoch-2 key, and with it a rewritten epoch 2, because <code>knownHead</code> compares an entry hash, not the rotation commitment. Only a <code>knownHead</code> past the rewritten entries, or a pin on the next epoch's key, refused the rewrite.</p>
+<p>The record's verdict: the code followed specification sections 2.5 and 2.6, the specification section 7.1 paraphrase was over-broad, and one sentence in thesis section 4 was false as written. Persisting the accepted rotation commitment, which would close that case, was left for a later version. The repository states that pins shaped like the target's refused the same adversary, so the challenge cannot exercise this weakness. The correction is text only; no regression test was added.</p>
+<p>This was the third time the property was found wrong. The design review found the first draft's forward-security claim false because the epoch transition was not pinned to the committing anchor (D1); the red team found it false again in the first implementation (L1-01); the opening-day review found the published wording false in the thesis and over-broad in the claim list. Separately, a v0.1 forward-secrecy row for the seal was retracted. Treat the property as unsettled until someone outside the project has analysed it.</p>
+<h3>5.3 A false sentence about the detector</h3>
+<p>At opening, specification section 3.4 said honest multiple anchors per epoch, honest rotations, partial anchor sets and junk logs never produce a fork. But specification section 3.3 lets a coordinator drop an anchor that every witness refused. Following the steps of the project's own smoke test (a flow its code comment at the time called the honest chain), the maintainers found that the detector reports a coordinator fork between the dropped anchor and its replacement. They judged this not a break: the coordinator's signatures are on both records, so P8 holds as literally worded. A reader may reasonably judge instead that a coordinator following the specification can be accused. The fix qualified the sentence and stated that dropping is safe only for an anchor that never left the coordinator. The allowance and the detector are unchanged in v0.2, and no test was added.</p>
+<h3>5.4 Reviewer findings that did not hold, and two that partly did</h3>
+<ul>
+<li><strong>F03.</strong> Two reviewers claimed revoking a parent grant leaves delegated children active. The v0.1 code already denied them; only the thesis text was wrong.</li>
+<li><strong>F12.</strong> A claim of cross-protocol replay from missing domain separation. No replay was accepted; the hygiene gap was real and fixed with tags.</li>
+<li><strong>H2 and OD-P1</strong> were judged not to be defects.</li>
+<li><strong>F10 and F11</strong> (duplicate witness ids counted toward quorum; prototype-named identifiers) partly held. The probes as stated were refused, hence NOT_REPRODUCED, but the second pass recorded under F11 reports the v0.1 code counted one public witness signature twice when repeated under an array-valued id. The published text of that pass is cut off before its conclusion, and the two verdict lines were not changed. v0.2 refuses such an element.</li>
+</ul>
+<h3>5.5 Errors in our own record</h3>
+<p>As opened, the repository misstated its own review history. The third errata set (E1–E11, specification section 0.6) answered no report: the maintainers checked the repository's statements about the v0.1 reviews against the triage, review files and regression battery, and corrected them, without editing the triage or review files. What was wrong:</p>
+<ul>
+<li>The replies said fourteen findings were real in the v0.1 code, and three documents said the triage reproduces every finding; it ran sixteen and reproduced 12.</li>
+<li>The reply to Gemini said every finding was reproduced (ten of its twelve rows were); the reply to Antigravity said all nine counterexample items were (the review lists ten, and the table omitted one).</li>
+<li>The specification listed four not-reproduced items where the triage has three, credited v0.1 with own-property lookups it did not have, and left out the F11 second-pass probe.</li>
+<li>No register-to-triage mapping was published. The one added shows eight rows (R8, R9, R14, R18–R22) resting on no triage finding.</li>
+<li>Five places overstated the regression battery (35 of 38 ids have checks), and the thesis called F08 and F09 not applicable though the triage reproduced both.</li>
+</ul>
+<p>Still undetermined: where "fourteen" came from; the conclusion of the F11 probe, and so whether the thesis sentence that no finding flipped a pre-registered v0.1 win holds for it; how the v0.1 cells of R9, R14, R19 and R20 were established; and whether the published Antigravity review of 6 December is complete, since a reply quotes a phrase not in it. The header comment of <code>test/regressions.mjs</code> still reads "one executable check per review finding", because the set changed no code.</p>
+<h3>5.6 The replication standard is not met</h3>
+<p>The thesis sets a replication standard: an independent re-implementation that reproduces the vectors byte for byte and the PASS/FAIL table of the logical cases, or produces a counterexample.</p>
+<p>No independent replication exists. The scripts that arrived with the maintainer-run opening-day review are not one. By the review record, their Python verifier covers 498 of the 549 vector checks, but 337 of its 1,029 non-trivial lines are identical to the repository's checker, so its classical layer is not clean-room, and its 27 logical-case assertions run against the reviewer's own implementation. Of 400 seeded mutations run through both verifiers, 396 were compared (393 agreed in full, 3 gave the same verdict with a different error string) and 4 were lost to an error in the maintainers' comparison script; the repository says this agreement says less than a clean-room result would. The scripts are not in the repository, so a reader cannot check this account.</p>
+<h3>5.7 Opening out of order</h3>
+<p>The challenge was opened ahead of the pre-registered order. Three steps were outstanding at opening and still are: a second cross-AI round on v0.2 (which asks for the replication of section 5.6); an insider red team "with a sealed target and no keys"; and a comparison against deployed tools. The repository records this as a deviation.</p>
+<h2>6. Limitations</h2>
+<ul>
+<li><strong>All identified reviewers were AI systems arranged by the maintainers</strong>; the design review's performer is not stated. No human cryptographer has reviewed the work.</li>
+<li><strong>No property has a security proof.</strong> There has been no model checking, formal proof or external cryptanalysis. The specification's assumption names for P1 (tamper evidence) and P2 (authenticity) are labels, not reductions. That the seal holds if either ML-KEM-768 or X25519 holds is asserted for the project's own key-derivation combiner, not proved.</li>
+<li><strong>Post-quantum protection is partial.</strong> Entry, delegation-hop and seal sender signatures are Ed25519, so per-entry authenticity and the authority chain are classical.</li>
+<li><strong>No implementation-security review.</strong> The specification does not address side channels or constant-time behaviour. Key erasure is best-effort in a garbage-collected runtime, and P4 depends on erasure the reference implementation cannot guarantee.</li>
+<li><strong>No complete threat model and no performance result is claimed</strong>, as the thesis says.</li>
+<li><strong>One project, no controlled comparison.</strong></li>
+<li><strong>An unbroken challenge is weak evidence.</strong> The challenge opened on the date of this report, with no scored result and no outside attempt recorded. The repository itself says a surviving challenge shows resistance to the people who tried, under the rules set, at these parameters, and nothing more.</li>
+<li><strong>Pre-registration cannot be verified from outside</strong> (section 3.4).</li>
+<li><strong>AI reviewers may share blind spots with AI authors.</strong> The claim-wording error in section 5.2 survived every pre-opening round that saw the v0.2 text (design review, red team, test batteries, audit).</li>
+<li><strong>No reviewer outside the project's own agents saw v0.2 before it opened.</strong> The three AI-assistant reviews were of v0.1, from which v0.2 is a breaking change.</li>
+<li><strong>Much of the evidence cannot be re-run or checked.</strong> The reviewers' code, the triage scripts and the v0.1 source are not in the repository; triage cells are truncated; the Gemini review copy is abridged, the GPT review's accompanying files are not included, and whether the Antigravity copy is complete is undetermined; the opening-day review is published only as the maintainers' summary (the challenge brief's promise of verbatim reports now covers only reports sent in, and none has been).</li>
+<li><strong>Test counts were measured on one machine</strong>, the fuzz battery with one seed.</li>
+</ul>
+<h2>7. What we would do differently, and next steps</h2>
+<ul>
+<li><strong>Review the scorer before opening</strong>, clause by clause against specification section 6.3; that would have found H1.</li>
+<li><strong>Check claim paraphrases against the sections they summarize</strong>, with an agent that has not seen the summary.</li>
+<li><strong>Complete the pre-registered order before opening.</strong></li>
+<li><strong>Keep counts by script</strong>; several errors in section 5.5 were counting errors in prose.</li>
+<li><strong>Record model versions and keep reviewer artefacts</strong>; neither was done for the v0.1 reviews.</li>
+</ul>
+<p>Next steps, in order:</p>
+<ol>
+<li>Independent replication to the thesis standard (section 5.6).</li>
+<li>Review by a human cryptographer.</li>
+<li>A v0.3 decision on dropped anchors (section 5.3): change the allowance or the detector.</li>
+<li>The outstanding pre-registered steps (section 5.7).</li>
+</ol>
+<h2>8. Availability</h2>
+<h3>8.1 Layout</h3>
+<p><code>THESIS.md</code> is the narrative and replication guide; <code>RED-TEAM-BRIEF.md</code> the challenge rules. <code>docs/</code> holds the specification, triage, reviewer replies, <code>reviews/</code>, the pre-registration and <code>breaks.json</code>; <code>src/</code> the reference implementation; <code>test/</code> batteries, vectors and checkers; <code>challenge/</code> the target, scorer, scoring command and self-test.</p>
+<h3>8.2 License</h3>
+<p>MIT. Copyright (c) 2026 The PCMC Authors. The software carries no warranty.</p>
+<h3>8.3 Reproducing the numbers</h3>
+<p>This report was added to the repository in a commit after <code>ddbb2a7</code>; that commit adds the <code>paper/</code> folder and one README line and changes nothing the report measures.</p>
+<p>Requirements: Node 22 or later; the Python checker needs Python 3.12 with <code>cryptography</code>. Do not run the target or vector generators; the target generator replaces the pinned target.</p>
+<p>The target check, then section 4.2:</p>
+<pre><code class="language-bash">npm ci
+node challenge/check-break.mjs --digest
+npm run test:all
+python -I test/verify_vectors.py test/vectors
+</code></pre>
+<p><code>npm run test:all</code> runs the section 4.2 batteries in order with no grand total; smoke and red-team follow-ups print no total, so count their lines beginning with <code>PASS</code>.</p>
+<p>The second command prints <code>{ target, bytes }</code>: <code>target</code> must equal the section 3.3 digest, <code>bytes</code> must be 173706 and the exit status 0.</p>
+<p>Sections 4.4 and 4.5:</p>
+<pre><code class="language-bash">git log --stat
+git diff --stat 2f4214e..ddbb2a7
+git diff --stat v0.2 HEAD -- challenge/target.json test/vectors test/check-vectors.mjs challenge/check-break.mjs challenge/generate-target.mjs src
+git diff -U0 v0.2 HEAD -- challenge/selftest-scorer.mjs
+</code></pre>
+<p>The third must print nothing. The tag-side figures in section 4.4 come from the self-test and the Python checker run on a <code>git archive v0.2</code> export.</p>
+<p>To score a submission: <code>node challenge/check-break.mjs &lt;your-submission.json&gt;</code>.</p>
+<h2 class="refs">References</h2>
+<ol>
+<li>Weiliang Liu. "WeaveLayer: A General-Purpose Inference Framework Designed to Be Built by Coding Agents". arXiv:2612.03253.</li>
+<li>PCMC v0.2 specification. <code>docs/V0.2-DESIGN.md</code> in the PCMC repository, tag <code>v0.2</code> and later errata.</li>
+<li>FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM).</li>
+<li>FIPS 204, Module-Lattice-Based Digital Signature Standard (ML-DSA).</li>
+<li>RFC 8785, JSON Canonicalization Scheme (JCS).</li>
+<li>RFC 8032, Edwards-Curve Digital Signature Algorithm (EdDSA).</li>
+<li>RFC 7748, Elliptic Curves for Security.</li>
+<li>RFC 5869, HMAC-based Extract-and-Expand Key Derivation Function (HKDF).</li>
+</ol>
+</body></html>

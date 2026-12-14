@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-label="How a challenge submission is scored" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<rect x="10" y="86" width="150" height="70" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="85.0" y="105.0" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Submission (JSON)</text>
+<text x="85.0" y="118.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">one of five kinds:</text>
+<text x="85.0" y="131.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">log, authz, anchors,</text>
+<text x="85.0" y="144.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">attribution, seal</text>
+<rect x="196" y="86" width="150" height="70" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="271.0" y="105.0" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Pin check</text>
+<text x="271.0" y="118.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">SHA-256 of the target</text>
+<text x="271.0" y="131.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">equals the pinned</text>
+<text x="271.0" y="144.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">digest?</text>
+<rect x="382" y="86" width="140" height="70" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="452.0" y="105.0" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Scorer</text>
+<text x="452.0" y="118.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">runs the reference</text>
+<text x="452.0" y="131.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">verifier on the</text>
+<text x="452.0" y="144.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">submitter's machine</text>
+<line x1="162" y1="121" x2="194" y2="121" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<line x1="348" y1="121" x2="380" y2="121" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="364" y="114" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">yes</text>
+<rect x="196" y="196" width="150" height="40" rx="5" fill="#f5f5f5" stroke="#c2c2c2" stroke-width="1"/>
+<text x="271.0" y="219.5" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Refuses to score</text>
+<line x1="271" y1="158" x2="271" y2="194" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="279" y="180" font-size="10" fill="#666666" text-anchor="start" font-weight="400">no</text>
+<rect x="560" y="10" width="190" height="92" rx="5" fill="#cce3fd" stroke="#257de0" stroke-width="1"/>
+<text x="655.0" y="33.5" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Break (8 outcomes)</text>
+<text x="655.0" y="46.5" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">forgery, rollback, downgrade,</text>
+<text x="655.0" y="59.5" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">escalation, revocation,</text>
+<text x="655.0" y="72.5" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">equivocation, false-attribution,</text>
+<text x="655.0" y="85.5" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">seal-recovery</text>
+<rect x="560" y="114" width="190" height="40" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="655.0" y="131.0" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">Bug (1 outcome)</text>
+<text x="655.0" y="144.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">over-denial</text>
+<rect x="560" y="166" width="190" height="40" rx="5" fill="#f5f5f5" stroke="#c2c2c2" stroke-width="1"/>
+<text x="655.0" y="183.0" font-size="10" fill="#191919" text-anchor="middle" font-weight="600">No result (2 outcomes)</text>
+<text x="655.0" y="196.0" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">none, malformed</text>
+<path d="M524,110 L540,110 L540,56 L558,56" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<line x1="524" y1="126" x2="558" y2="134" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<path d="M524,140 L540,140 L540,186 L558,186" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+</svg>

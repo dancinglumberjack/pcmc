@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 332" width="760" height="332" role="img" aria-label="The review and correction process" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<text x="10" y="19" font-size="11" fill="#666666" text-anchor="start" font-weight="600">Before the v0.2 implementation</text>
+<rect x="10" y="28" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="76.0" y="53.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">v0.1 thesis</text>
+<text x="76.0" y="67.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">and code</text>
+<rect x="164" y="28" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="230.0" y="53.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Three AI-assistant</text>
+<text x="230.0" y="67.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">reviews of v0.1</text>
+<line x1="144" y1="57.0" x2="162" y2="57.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="318" y="28" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="384.0" y="47.2" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Triage</text>
+<text x="384.0" y="60.7" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">16 findings run,</text>
+<text x="384.0" y="74.2" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">12 reproduced</text>
+<line x1="298" y1="57.0" x2="316" y2="57.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="472" y="28" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="538.0" y="60.7" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">v0.2 design draft</text>
+<line x1="452" y1="57.0" x2="470" y2="57.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="626" y="28" width="132" height="58" rx="5" fill="#cce3fd" stroke="#257de0" stroke-width="1"/>
+<text x="692.0" y="53.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Design review</text>
+<text x="692.0" y="67.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">19 blocking items</text>
+<line x1="606" y1="57.0" x2="624" y2="57.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="88.0" y="123" font-size="11" fill="#666666" text-anchor="start" font-weight="600">Before opening</text>
+<rect x="10" y="132" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="76.0" y="164.7" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">v0.2 implementation</text>
+<rect x="164" y="132" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="230.0" y="157.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Red team</text>
+<text x="230.0" y="171.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">49 findings</text>
+<line x1="144" y1="161.0" x2="162" y2="161.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="318" y="132" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="384.0" y="157.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Test batteries</text>
+<text x="384.0" y="171.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">4 defects fixed</text>
+<line x1="298" y1="161.0" x2="316" y2="161.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="472" y="132" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="538.0" y="157.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Spec-versus-code audit</text>
+<text x="538.0" y="171.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">21 mismatches</text>
+<line x1="452" y1="161.0" x2="470" y2="161.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="626" y="132" width="132" height="58" rx="5" fill="#cce3fd" stroke="#257de0" stroke-width="1"/>
+<text x="692.0" y="151.2" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Tag v0.2</text>
+<text x="692.0" y="164.7" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">target pinned,</text>
+<text x="692.0" y="178.2" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">challenge opens</text>
+<line x1="606" y1="161.0" x2="624" y2="161.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="88.0" y="227" font-size="11" fill="#666666" text-anchor="start" font-weight="600">After opening (repeats for each report)</text>
+<rect x="10" y="236" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="76.0" y="268.7" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Report or review</text>
+<rect x="164" y="236" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="230.0" y="255.2" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Reproduce</text>
+<text x="230.0" y="268.7" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">on a copy of</text>
+<text x="230.0" y="282.2" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">the opened tree</text>
+<line x1="144" y1="265.0" x2="162" y2="265.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="318" y="236" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="384.0" y="261.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Second agent</text>
+<text x="384.0" y="275.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">tries to overturn</text>
+<line x1="298" y1="265.0" x2="316" y2="265.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="472" y="236" width="132" height="58" rx="5" fill="#f4f8fe" stroke="#84b9f3" stroke-width="1"/>
+<text x="538.0" y="261.9" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Maintainers decide</text>
+<text x="538.0" y="275.4" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">the disposition</text>
+<line x1="452" y1="265.0" x2="470" y2="265.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="626" y="236" width="132" height="58" rx="5" fill="#cce3fd" stroke="#257de0" stroke-width="1"/>
+<text x="692.0" y="255.2" font-size="10.5" fill="#191919" text-anchor="middle" font-weight="600">Erratum</text>
+<text x="692.0" y="268.7" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">dated record</text>
+<text x="692.0" y="282.2" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">and commit</text>
+<line x1="606" y1="265.0" x2="624" y2="265.0" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<path d="M692.0,86 L692.0,96 L76.0,96 L76.0,130" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<path d="M692.0,190 L692.0,200 L76.0,200 L76.0,234" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="10" y="322" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">Never changed after opening: the target file, its pinned digest, the test vectors and the tag.</text>
+</svg>

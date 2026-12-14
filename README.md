@@ -62,6 +62,8 @@ docs/reviews/             the three AI-assistant reviews and the spec-vs-code au
                           also the 2026-12-13 opening-day challenge review (our own summary and dispositions)
 docs/REVIEW-RESPONSES-2026-12-06.md  per-reviewer replies: each finding → its v0.2 answer, residuals stated plainly
 docs/GATE-0.md            pre-registration + the anti-vacuum ladder; docs/THREATS.md threat background (secondary, unverified; no PCMC claim depends on it)
+paper/                    technical report on how v0.2 was built, reviewed and corrected on opening day (pcmc-report.pdf;
+                          Markdown source, figures and build scripts alongside); the maintainers' own account, not peer reviewed
 src/pcmc.mjs              chain + Ed25519 + ML-DSA anchors + witnesses + authority + detector
 src/seal.mjs              ML-KEM-768 + X25519 hybrid KEM, HKDF, AES-256-GCM seal/open
 test/smoke.mjs            end-to-end flow: 3 epochs, witness outage/catch-up, crash+retry, review attacks

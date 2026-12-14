@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 214" width="760" height="214" role="img" aria-label="Commits on opening day" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<line x1="30" y1="108" x2="730" y2="108" stroke="#c2c2c2" stroke-width="1.2"/>
+<line x1="80.0" y1="104" x2="80.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="80.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">10:00</text>
+<line x1="180.0" y1="104" x2="180.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="180.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">11:00</text>
+<line x1="280.0" y1="104" x2="280.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="280.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">12:00</text>
+<line x1="380.0" y1="104" x2="380.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="380.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">13:00</text>
+<line x1="480.0" y1="104" x2="480.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="480.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">14:00</text>
+<line x1="580.0" y1="104" x2="580.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="580.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">15:00</text>
+<line x1="680.0" y1="104" x2="680.0" y2="112" stroke="#c2c2c2" stroke-width="1"/>
+<text x="680.0" y="126" font-size="10" fill="#666666" text-anchor="middle" font-weight="400">16:00</text>
+<line x1="65.0" y1="108" x2="65.0" y2="46" stroke="#666666" stroke-width="1"/>
+<circle cx="65.0" cy="108" r="5" fill="#257de0" stroke="#257de0" stroke-width="2"/>
+<text x="71.0" y="35" font-size="10.5" fill="#191919" text-anchor="start" font-weight="600">09:51  Opening commit, tag v0.2</text>
+<text x="71.0" y="48" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">60 files; page wording fixed at 09:53</text>
+<line x1="216.7" y1="108" x2="216.7" y2="78" stroke="#666666" stroke-width="1"/>
+<circle cx="216.7" cy="108" r="5" fill="#257de0" stroke="#257de0" stroke-width="2"/>
+<text x="222.7" y="67" font-size="10.5" fill="#191919" text-anchor="start" font-weight="600">11:21  Errata commit 1</text>
+<text x="222.7" y="80" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">scorer, self-test, Python checker</text>
+<line x1="265.8" y1="108" x2="265.8" y2="142" stroke="#666666" stroke-width="1"/>
+<circle cx="265.8" cy="108" r="5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="259.8" y="150" font-size="10.5" fill="#191919" text-anchor="end" font-weight="600">11:51  Errata commit 2</text>
+<text x="259.8" y="163" font-size="10.5" fill="#666666" text-anchor="end" font-weight="400">text only</text>
+<line x1="290.0" y1="108" x2="290.0" y2="174" stroke="#666666" stroke-width="1"/>
+<circle cx="290.0" cy="108" r="5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="296.0" y="182" font-size="10.5" fill="#191919" text-anchor="start" font-weight="600">12:05  Errata commit 3</text>
+<text x="296.0" y="195" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">text and one comment</text>
+<line x1="675.0" y1="108" x2="675.0" y2="78" stroke="#666666" stroke-width="1"/>
+<circle cx="675.0" cy="108" r="5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="669.0" y="67" font-size="10.5" fill="#191919" text-anchor="end" font-weight="600">15:57  Errata commit 4</text>
+<text x="669.0" y="80" font-size="10.5" fill="#666666" text-anchor="end" font-weight="400">review record, text only</text>
+<circle cx="36" cy="200" r="5" fill="#257de0" stroke="#257de0" stroke-width="2"/>
+<text x="48" y="204" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">commit changes executable code</text>
+<circle cx="250" cy="200" r="5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="262" y="204" font-size="10.5" fill="#666666" text-anchor="start" font-weight="400">no executable code changed</text>
+<text x="730" y="204" font-size="10.5" fill="#666666" text-anchor="end" font-weight="400">Commit times, 13 December 2026 (UTC-8)</text>
+</svg>
